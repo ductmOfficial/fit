@@ -1,4 +1,5 @@
 import type { DbOrTx } from "./client";
+import { rowFromJson, rowToJson } from "./rows";
 import {
   bodyMetric,
   exercise,
@@ -30,17 +31,6 @@ const TABLES = {
 type TableName = keyof typeof TABLES;
 const TABLE_NAMES = Object.keys(TABLES) as TableName[];
 
-/** Columns stored as timestamps; JSON carries them as ISO strings. */
-const TIMESTAMP_FIELDS = new Set([
-  "createdAt",
-  "updatedAt",
-  "deletedAt",
-  "archivedAt",
-  "startedAt",
-  "endedAt",
-  "doneAt",
-]);
-
 export interface Backup {
   readonly app: "fit";
   readonly version: number;
@@ -63,11 +53,7 @@ export async function exportBackup(db: DbOrTx, now = new Date()): Promise<Backup
   const data = {} as Backup["data"];
   for (const name of TABLE_NAMES) {
     const rows = (await db.select().from(TABLES[name])) as Record<string, unknown>[];
-    data[name] = rows.map((row) =>
-      Object.fromEntries(
-        Object.entries(row).map(([k, v]) => [k, v instanceof Date ? v.toISOString() : v]),
-      ),
-    );
+    data[name] = rows.map(rowToJson);
   }
   return { app: "fit", version: BACKUP_VERSION, exportedAt: now.toISOString(), data };
 }
@@ -92,15 +78,6 @@ export function parseBackup(value: unknown): Backup {
   return value as Backup;
 }
 
-function toRow(row: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(row).map(([k, v]) => [
-      k,
-      TIMESTAMP_FIELDS.has(k) && typeof v === "string" ? new Date(v) : v,
-    ]),
-  );
-}
-
 /**
  * Replaces all data with the backup's, in one transaction: if any row is rejected, nothing
  * changes and a {@link BackupError} is thrown.
@@ -110,7 +87,7 @@ export async function restoreBackup(db: DbOrTx, backup: Backup): Promise<void> {
     await db.transaction(async (tx) => {
       for (const name of [...TABLE_NAMES].reverse()) await tx.delete(TABLES[name]);
       for (const name of TABLE_NAMES) {
-        const rows = backup.data[name].map(toRow);
+        const rows = backup.data[name].map(rowFromJson);
         // Insert in chunks to stay well under Postgres's parameter limit.
         for (let i = 0; i < rows.length; i += 500) {
           await tx.insert(TABLES[name]).values(rows.slice(i, i + 500));

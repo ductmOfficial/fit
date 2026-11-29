@@ -314,6 +314,9 @@ importers:
       '@fit/core':
         specifier: workspace:*
         version: link:../core
+      '@fit/sync':
+        specifier: workspace:*
+        version: link:../sync
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@electric-sql/pglite@0.5.17)

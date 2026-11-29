@@ -48,7 +48,7 @@ phone, axe on every page in light and dark).
 | #   | Step                                                            | Branch              | Status |
 | --- | --------------------------------------------------------------- | ------------------- | ------ |
 | 1   | `@fit/sync`: clocks, merge rule, keys, sealed batches; ADR 0004 | `feat/sync-core`    | ✅     |
-| 2   | Change capture: outbox triggers, export and apply aggregates    | `feat/sync-capture` | ⬜     |
+| 2   | Change capture: outbox triggers, export and apply aggregates    | `feat/sync-capture` | ✅     |
 | 3   | Sync server handlers on a SQL interface                         | `feat/sync-server`  | ⬜     |
 | 4   | Sync in the app: turn on, join, push and pull, status           | `feat/sync-client`  | ⬜     |
 
@@ -72,6 +72,8 @@ phone, axe on every page in light and dark).
 | Records count working sets with load and reps | Warm-ups and empty sets never set a record; a set is compared with sessions that started earlier |
 | Hand-written SVG charts | One series per chart, a crosshair with arrow keys and the numbers as a table; no chart library in the bundle |
 | Backup keeps tombstones and restores in one transaction | A restored database is the same database; any rejected row leaves the current data untouched |
+| Built-in exercises are seeded without capture | They are the same everywhere; seeding on a new device must not overwrite another device's archive |
+| An unpushed local change beats an incoming one | It gets a later clock when pushed, so every device still ends with the same version |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues
