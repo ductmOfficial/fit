@@ -8,6 +8,7 @@ const PAGES = [
   "/templates/new",
   "/workout",
   "/history",
+  "/body",
   "/settings",
   "/no-such-page",
 ];

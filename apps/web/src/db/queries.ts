@@ -5,6 +5,7 @@ import {
   getSettings,
   getTemplate,
   getWorkout,
+  listBodyWeights,
   listExercises,
   listWorkoutSummaries,
   listTemplates,
@@ -83,6 +84,13 @@ export function useWorkout(id: string) {
   return useQuery({
     queryKey: [DATA_KEY, "workout", id],
     queryFn: async () => (await getWorkout(await getDb(), id)) ?? null,
+  });
+}
+
+export function useBodyWeights() {
+  return useQuery({
+    queryKey: [DATA_KEY, "body-weights"],
+    queryFn: async () => listBodyWeights(await getDb()),
   });
 }
 
