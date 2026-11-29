@@ -10,3 +10,4 @@ export * from "./workouts";
 export * from "./history";
 export * from "./body";
 export * from "./backup";
+export * from "./sync";

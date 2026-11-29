@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   check,
   date,
   index,
@@ -7,6 +8,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -213,6 +215,36 @@ export const setting = pgTable("setting", {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
+});
+
+// Sync bookkeeping, local to each device (ADR 0004). Not part of backups.
+
+/** Aggregates changed on this device and not yet pushed; `seq` moves on every change. */
+export const syncOutbox = pgTable(
+  "sync_outbox",
+  {
+    aggregateType: text("aggregate_type").notNull(),
+    aggregateId: text("aggregate_id").notNull(),
+    seq: bigint("seq", { mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.aggregateType, t.aggregateId] })],
+);
+
+/** The clock of the version of each aggregate this device holds. */
+export const syncClock = pgTable(
+  "sync_clock",
+  {
+    aggregateType: text("aggregate_type").notNull(),
+    aggregateId: text("aggregate_id").notNull(),
+    hlc: text("hlc").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.aggregateType, t.aggregateId] })],
+);
+
+/** Device id, last clock, server cursor and keys for this device. */
+export const syncState = pgTable("sync_state", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
 });
 
 export type Exercise = typeof exercise.$inferSelect;
