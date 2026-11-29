@@ -45,7 +45,12 @@ phone, axe on every page in light and dark).
 
 ## P3 · Sync
 
-⬜ Not started.
+| #   | Step                                                            | Branch              | Status |
+| --- | --------------------------------------------------------------- | ------------------- | ------ |
+| 1   | `@fit/sync`: clocks, merge rule, keys, sealed batches; ADR 0004 | `feat/sync-core`    | ✅     |
+| 2   | Change capture: outbox triggers, export and apply aggregates    | `feat/sync-capture` | ⬜     |
+| 3   | Sync server handlers on a SQL interface                         | `feat/sync-server`  | ⬜     |
+| 4   | Sync in the app: turn on, join, push and pull, status           | `feat/sync-client`  | ⬜     |
 
 ## P4 · PWA and polish
 
