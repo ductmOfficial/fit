@@ -13,6 +13,7 @@ import { TodayPage } from "./pages/today";
 // Only Today loads with the app; the other pages, and the dialog and list-box code they carry,
 // load on demand.
 const LibraryPage = lazyRouteComponent(() => import("./pages/library"), "LibraryPage");
+const WorkoutPage = lazyRouteComponent(() => import("./pages/workout"), "WorkoutPage");
 const SettingsPage = lazyRouteComponent(() => import("./pages/settings"), "SettingsPage");
 // The template editor is used away from the gym; loading it on demand also keeps its param types
 // from depending on the route tree that includes it.
@@ -39,6 +40,11 @@ const libraryRoute = createRoute({
   path: "/library",
   component: LibraryPage,
 });
+const workoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/workout",
+  component: WorkoutPage,
+});
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -58,6 +64,7 @@ const templateRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   todayRoute,
   libraryRoute,
+  workoutRoute,
   settingsRoute,
   newTemplateRoute,
   templateRoute,

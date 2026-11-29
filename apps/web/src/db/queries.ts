@@ -1,4 +1,12 @@
-import { getTemplate, listExercises, listTemplates, type Db } from "@fit/db";
+import {
+  getActiveWorkout,
+  getSettings,
+  getTemplate,
+  getWorkout,
+  listExercises,
+  listTemplates,
+  type Db,
+} from "@fit/db";
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getDb } from "./client";
@@ -49,13 +57,38 @@ export function useTemplate(id: string) {
   });
 }
 
-/** A mutation that runs against the database and refreshes all data when it succeeds. */
+export function useSettings() {
+  return useQuery({
+    queryKey: [DATA_KEY, "settings"],
+    queryFn: async () => getSettings(await getDb()),
+  });
+}
+
+/** The workout in progress with its exercises and sets, or `null`. */
+export function useActiveWorkout() {
+  return useQuery({
+    queryKey: [DATA_KEY, "active-workout"],
+    queryFn: async () => {
+      const db = await getDb();
+      const active = await getActiveWorkout(db);
+      return active ? ((await getWorkout(db, active.id)) ?? null) : null;
+    },
+  });
+}
+
+/**
+ * A mutation that runs against the database and refreshes all data when it succeeds. Mutations
+ * that share a `scope` run one after another, so quick taps that read and then write a set never
+ * overwrite each other.
+ */
 export function useDbMutation<TInput, TResult = void>(
   run: (db: Db, input: TInput) => Promise<TResult>,
+  scope?: string,
 ) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (input: TInput) => run(await getDb(), input),
     onSuccess: () => invalidateData(client),
+    ...(scope && { scope: { id: scope } }),
   });
 }

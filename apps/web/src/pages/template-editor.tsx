@@ -291,7 +291,9 @@ function TemplateForm({ template }: { readonly template: Template | null }) {
             <div className="flex gap-2">
               <Button
                 onClick={() => {
-                  remove.mutate(template.id, { onSuccess: goHome });
+                  // The form unmounts once the template is gone; navigate after the write rather
+                  // than in a `mutate` callback, which React Query skips after unmounting.
+                  remove.mutateAsync(template.id).then(goHome, () => undefined);
                 }}
               >
                 {t("template.delete")}

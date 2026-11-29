@@ -5,3 +5,5 @@ export * from "./migrate";
 export * from "./schema";
 export * from "./seed";
 export * from "./templates";
+export * from "./settings";
+export * from "./workouts";

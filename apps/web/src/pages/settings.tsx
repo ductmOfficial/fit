@@ -1,6 +1,10 @@
+import { toGrams, type MassUnit } from "@fit/core";
+import { DEFAULT_SETTINGS, LOAD_STEP_CHOICES, saveSettings } from "@fit/db";
 import { Select, SelectItem } from "@ductmofficial/sen-ui";
 
+import { useDbMutation, useSettings } from "../db/queries";
 import { useT } from "../i18n/translate";
+import { formatLoad } from "../lib/format";
 import {
   LOCALES,
   THEMES,
@@ -16,11 +20,40 @@ const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = { en: "English", vi: "T
 export function SettingsPage() {
   const t = useT();
   const { locale, theme } = usePreferences();
+  const settings = useSettings().data ?? DEFAULT_SETTINGS;
+  const save = useDbMutation(saveSettings);
+  const unit = settings.unit;
   return (
     <section aria-labelledby="settings-title" className="flex max-w-sm flex-col gap-6">
       <h1 id="settings-title" className="text-2xl font-semibold">
         {t("settings.title")}
       </h1>
+      <Select
+        label={t("settings.unit")}
+        value={unit}
+        onChange={(key) => {
+          save.mutate({ unit: key as MassUnit });
+        }}
+      >
+        {(["kg", "lb"] as const).map((u) => (
+          <SelectItem key={u} id={u}>
+            {t(`settings.unit.${u}`)}
+          </SelectItem>
+        ))}
+      </Select>
+      <Select
+        label={t("settings.loadStep")}
+        value={String(settings.loadStep[unit])}
+        onChange={(key) => {
+          save.mutate({ loadStep: { ...settings.loadStep, [unit]: Number(key) } });
+        }}
+      >
+        {LOAD_STEP_CHOICES[unit].map((step) => (
+          <SelectItem key={step} id={String(step)}>
+            {formatLoad(toGrams(step, unit), unit, locale)}
+          </SelectItem>
+        ))}
+      </Select>
       <Select
         label={t("settings.language")}
         value={locale}

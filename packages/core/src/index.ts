@@ -12,3 +12,5 @@ export {
   type MassUnit,
 } from "./units.js";
 export { setVolume, totalVolume, type SetKind, type SetLoad } from "./volume.js";
+export { nextSetValues, prefillSets, type RepTarget, type SetValues } from "./prefill.js";
+export { assertNonNegativeInteger } from "./assert.js";
