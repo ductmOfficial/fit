@@ -1,4 +1,4 @@
-import { rpeFromTenths, totalVolume } from "@fit/core";
+import { recordsBeaten, rpeFromTenths, totalVolume } from "@fit/core";
 import { DEFAULT_SETTINGS, discardWorkout } from "@fit/db";
 import { Button } from "@ductmofficial/sen-ui";
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
@@ -93,6 +93,9 @@ export function WorkoutDetailPage() {
                 )}
                 {set.kind === "warmup" && (
                   <span className="text-sen-fg-muted">{t("detail.warmup")}</span>
+                )}
+                {recordsBeaten(set, item.recordsBefore).length > 0 && (
+                  <span className="font-semibold text-sen-accent-text">🏆 {t("set.record")}</span>
                 )}
               </li>
             ))}

@@ -1,3 +1,4 @@
+import { NO_RECORDS } from "@fit/core";
 import type { WorkoutDetail } from "@fit/db";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +13,7 @@ function detail(exercises: { restS: number; done: (number | null)[] }[]): Workou
       restS: e.restS,
       exercise: {} as WorkoutDetail["exercises"][number]["exercise"],
       previous: [],
+      recordsBefore: NO_RECORDS,
       sets: e.done.map((ms, j) => ({
         id: `s${String(i)}-${String(j)}`,
         workoutExerciseId: `we${String(i)}`,

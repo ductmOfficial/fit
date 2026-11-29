@@ -11,6 +11,7 @@ import {
   addExerciseToWorkout,
   addSet,
   discardWorkout,
+  exerciseSessions,
   finishWorkout,
   getActiveWorkout,
   getWorkout,
@@ -246,3 +247,40 @@ describe("finishing", () => {
     expect(row?.deletedAt).toBeInstanceOf(Date);
   });
 });
+
+describe("exercise sessions and records", () => {
+  it("lists sessions oldest first and computes records before a workout", async () => {
+    await benchSession(
+      [
+        [100, 5],
+        [100, 5],
+      ],
+      "2026-11-20",
+    );
+    await benchSession([[105, 3]], "2026-11-24");
+    const sessions = await exerciseSessions(db, bench);
+    expect(sessions.map((s) => s.sets.map((set) => set.weightG))).toEqual([
+      [100_000, 100_000],
+      [105_000],
+    ]);
+
+    const current = await startWorkout(db, { now: new Date("2026-11-28T07:00:00Z") });
+    await addExerciseToWorkout(db, current, bench);
+    const [item] = (await detail(current)).exercises;
+    expect(item?.recordsBefore).toEqual({
+      heaviestG: 105_000,
+      bestOneRepMaxG: 116_667,
+      bestSessionVolume: 1_000_000,
+    });
+
+    // A past workout only compares with what came before it.
+    const [first] = (await listFirst()).exercises;
+    expect(first?.recordsBefore.heaviestG).toBeNull();
+  });
+});
+
+async function listFirst() {
+  const [oldest] = await exerciseSessions(db, bench);
+  if (!oldest) throw new Error("no sessions");
+  return detail(oldest.workoutId);
+}

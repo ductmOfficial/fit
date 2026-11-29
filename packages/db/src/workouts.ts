@@ -1,5 +1,13 @@
-import { assertNonNegativeInteger, nextSetValues, prefillSets, type SetValues } from "@fit/core";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, max, ne } from "drizzle-orm";
+import {
+  assertNonNegativeInteger,
+  nextSetValues,
+  prefillSets,
+  recordsOf,
+  type Records,
+  type SetLoad,
+  type SetValues,
+} from "@fit/core";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, max, ne } from "drizzle-orm";
 
 import { newId, type DbOrTx } from "./client";
 import { InvalidInputError } from "./exercises";
@@ -22,6 +30,55 @@ export interface WorkoutExerciseDetail {
   readonly sets: readonly SetEntry[];
   /** Working sets done in the last session of this exercise, in order. */
   readonly previous: readonly SetValues[];
+  /** Records from sessions that started before this workout, to spot new ones. */
+  readonly recordsBefore: Records;
+}
+
+export interface ExerciseSession {
+  readonly workoutId: string;
+  readonly startedAt: Date;
+  /** Done sets, warm-ups included, in order. */
+  readonly sets: readonly SetLoad[];
+}
+
+/**
+ * Sessions of one exercise with at least one done set, oldest first, from workouts that are not
+ * deleted. `before` keeps only workouts that started earlier.
+ */
+export async function exerciseSessions(
+  db: DbOrTx,
+  exerciseId: string,
+  before?: { readonly startedAt: Date; readonly workoutId: string },
+): Promise<ExerciseSession[]> {
+  const rows = await db
+    .select({
+      workoutId: workout.id,
+      startedAt: workout.startedAt,
+      weightG: setEntry.weightG,
+      reps: setEntry.reps,
+      kind: setEntry.kind,
+    })
+    .from(setEntry)
+    .innerJoin(workoutExercise, eq(workoutExercise.id, setEntry.workoutExerciseId))
+    .innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
+    .where(
+      and(
+        eq(workoutExercise.exerciseId, exerciseId),
+        isNull(workout.deletedAt),
+        isNotNull(setEntry.doneAt),
+        before === undefined ? undefined : lt(workout.startedAt, before.startedAt),
+        before === undefined ? undefined : ne(workout.id, before.workoutId),
+      ),
+    )
+    .orderBy(asc(workout.startedAt), asc(workoutExercise.position), asc(setEntry.position));
+  const sessions: ExerciseSession[] = [];
+  for (const row of rows) {
+    const last = sessions.at(-1);
+    const set = { weightG: row.weightG, reps: row.reps, kind: row.kind };
+    if (last?.workoutId === row.workoutId) (last.sets as SetLoad[]).push(set);
+    else sessions.push({ workoutId: row.workoutId, startedAt: row.startedAt, sets: [set] });
+  }
+  return sessions;
 }
 
 export interface WorkoutDetail {
@@ -167,6 +224,11 @@ export async function getWorkout(db: DbOrTx, id: string): Promise<WorkoutDetail 
       exercise: ex,
       sets: sets.filter((s) => s.workoutExerciseId === item.id),
       previous: await lastSessionSets(db, ex.id, id),
+      recordsBefore: recordsOf(
+        (await exerciseSessions(db, ex.id, { startedAt: row.startedAt, workoutId: id })).map(
+          (session) => session.sets,
+        ),
+      ),
     });
   }
   return { workout: row, exercises: details };

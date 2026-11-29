@@ -32,7 +32,12 @@ and dark) against the real database in the browser.
 
 ## P2 · Progress and body metrics
 
-⬜ Not started.
+| #   | Step                                         | Branch                 | Status |
+| --- | -------------------------------------------- | ---------------------- | ------ |
+| 1   | Personal records and a trophy on record sets | `feat/records`         | ✅     |
+| 2   | Exercise page: records, charts and history   | `feat/exercise-detail` | ⬜     |
+| 3   | Body weight: daily entry and chart           | `feat/body-weight`     | ⬜     |
+| 4   | JSON backup and restore                      | `feat/backup`          | ⬜     |
 
 ## P3 · Sync
 
@@ -55,6 +60,7 @@ and dark) against the real database in the browser.
 | Finishing removes sets not marked done | They were planned, not performed; history only holds what was lifted |
 | Writes on one workout run in order | A `+` tapped twice reads the stored load each time, so no tap is lost |
 | Rest derived from the last done set | `done_at` plus the exercise's rest gives the end time, so a reload or a locked screen never loses it; only ±15 s and Skip live in localStorage |
+| Records count working sets with load and reps | Warm-ups and empty sets never set a record; a set is compared with sessions that started earlier |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues
