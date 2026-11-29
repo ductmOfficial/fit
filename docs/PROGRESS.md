@@ -36,7 +36,7 @@ and dark) against the real database in the browser.
 | --- | -------------------------------------------- | ---------------------- | ------ |
 | 1   | Personal records and a trophy on record sets | `feat/records`         | ✅     |
 | 2   | Exercise page: records, charts and history   | `feat/exercise-detail` | ✅     |
-| 3   | Body weight: daily entry and chart           | `feat/body-weight`     | ⬜     |
+| 3   | Body weight: daily entry and chart           | `feat/body-weight`     | ✅     |
 | 4   | JSON backup and restore                      | `feat/backup`          | ⬜     |
 
 ## P3 · Sync
