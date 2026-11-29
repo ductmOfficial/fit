@@ -6,6 +6,7 @@ import { PlayIcon } from "lucide-react";
 import { TemplateList } from "../components/template-list";
 import { useActiveWorkout, useDbMutation, useTemplates } from "../db/queries";
 import { useT } from "../i18n/translate";
+import { isDemo } from "../lib/demo";
 import { formatClockTime } from "../lib/format";
 import { usePreferences } from "../lib/preferences";
 
@@ -22,6 +23,7 @@ export function TodayPage() {
     start.mutate(templateId, { onSuccess: () => void navigate({ to: "/workout" }) });
   };
   const inProgress = active.data ?? null;
+  const fresh = !isDemo() && templates.isSuccess && templates.data.length === 0 && !inProgress;
 
   return (
     <div className="flex flex-col gap-6">
@@ -63,6 +65,15 @@ export function TodayPage() {
           </>
         )}
       </section>
+      {fresh && (
+        <p className="text-sen-sm text-sen-fg-muted">
+          {t("demo.invite")}{" "}
+          {/* A full page load: the demo database is chosen when the app starts. */}
+          <a href="/?demo" className="text-sen-accent-text underline">
+            {t("demo.try")}
+          </a>
+        </p>
+      )}
       <TemplateList
         actions={
           inProgress
