@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({ locale: "en-US" });
@@ -64,4 +65,32 @@ test("logs a set in one tap and a heavier set in at most three", async ({ page }
   await expect(rest.getByRole("timer")).toHaveText(/^[12]:\d\d$/);
   await rest.getByRole("button", { name: "Skip" }).click();
   await expect(rest).toBeHidden();
+});
+
+test("shows progress charts that pass axe in light and dark", async ({ page }) => {
+  await page.goto("/");
+  for (const kg of ["100", "105"]) {
+    await page.getByRole("button", { name: "Start empty workout" }).click();
+    await addExercise(page, "bench", "Bench press");
+    const set = page.getByRole("listitem", { name: "Set 1" });
+    await set.getByRole("button", { name: /reps, set 1. Edit set/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit set 1" });
+    await dialog.getByRole("textbox", { name: "Load (kg)" }).fill(kg);
+    await dialog.getByRole("textbox", { name: "Reps" }).fill("5");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await set.getByRole("button", { name: "Set 1 done" }).click();
+    await page.getByRole("button", { name: "Finish workout" }).click();
+    await page.getByRole("button", { name: "Finish workout" }).first().click();
+    await expect(page.getByText(/1 working sets/)).toBeVisible();
+    await page.getByRole("link", { name: "Today" }).click();
+  }
+  await page.goto("/library/builtin:bench-press");
+  await expect(page.getByRole("img", { name: /^Estimated 1RM per session/ })).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(violations).toEqual([]);
+  }
 });

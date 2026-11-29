@@ -1,5 +1,6 @@
 import type { Exercise } from "@fit/db";
 import { TextField } from "@ductmofficial/sen-ui";
+import { Link } from "@tanstack/react-router";
 import { PencilIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -49,7 +50,14 @@ export function LibraryList({ exercises, onEdit }: LibraryListProps) {
         {visible.map(({ exercise, name }) => (
           <li key={exercise.id} className="flex items-center gap-3 px-4 py-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="font-medium">{name}</span>
+              <Link
+                to="/library/$exerciseId"
+                params={{ exerciseId: exercise.id }}
+                aria-label={t("library.open", { name })}
+                className="font-medium no-underline hover:underline"
+              >
+                {name}
+              </Link>
               <span className="text-sen-sm text-sen-fg-muted">
                 {t(`equipment.${exercise.equipment}`)} · {t(`muscle.${exercise.muscleGroup}`)}
                 {exercise.archivedAt !== null && ` · ${t("library.archived")}`}
