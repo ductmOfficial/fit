@@ -2,6 +2,7 @@ import { toGrams, type MassUnit } from "@fit/core";
 import { DEFAULT_SETTINGS, LOAD_STEP_CHOICES, saveSettings } from "@fit/db";
 import { Select, SelectItem } from "@ductmofficial/sen-ui";
 
+import { BackupSection } from "../components/backup-section";
 import { useDbMutation, useSettings } from "../db/queries";
 import { useT } from "../i18n/translate";
 import { formatLoad } from "../lib/format";
@@ -80,6 +81,7 @@ export function SettingsPage() {
           </SelectItem>
         ))}
       </Select>
+      <BackupSection />
     </section>
   );
 }

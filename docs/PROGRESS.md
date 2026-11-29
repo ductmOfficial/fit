@@ -37,7 +37,11 @@ and dark) against the real database in the browser.
 | 1   | Personal records and a trophy on record sets | `feat/records`         | ✅     |
 | 2   | Exercise page: records, charts and history   | `feat/exercise-detail` | ✅     |
 | 3   | Body weight: daily entry and chart           | `feat/body-weight`     | ✅     |
-| 4   | JSON backup and restore                      | `feat/backup`          | ⬜     |
+| 4   | JSON backup and restore                      | `feat/backup`          | ✅     |
+
+At the end of P1 and P2: 39 tests in `@fit/core` (100 % lines), 73 in `@fit/db` (99 %), 95 unit
+and component tests in `apps/web` on a real in-memory database, and 56 browser tests (desktop and
+phone, axe on every page in light and dark).
 
 ## P3 · Sync
 
@@ -62,6 +66,7 @@ and dark) against the real database in the browser.
 | Rest derived from the last done set | `done_at` plus the exercise's rest gives the end time, so a reload or a locked screen never loses it; only ±15 s and Skip live in localStorage |
 | Records count working sets with load and reps | Warm-ups and empty sets never set a record; a set is compared with sessions that started earlier |
 | Hand-written SVG charts | One series per chart, a crosshair with arrow keys and the numbers as a table; no chart library in the bundle |
+| Backup keeps tombstones and restores in one transaction | A restored database is the same database; any rejected row leaves the current data untouched |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues
