@@ -30,6 +30,7 @@ Everything is stored on the device first, so the app keeps working on a weak gym
 ├── packages/
 │   ├── core/                   # @fit/core: units, load steps, 1RM, volume (no dependencies)
 │   ├── db/                     # @fit/db: Drizzle schema, migrations, exercise library on PGlite
+│   ├── sync/                   # @fit/sync: clocks, merge rule, recovery code, encrypted batches
 │   ├── eslint-config/          # @repo/eslint-config: `base`, `react`, `next`, `vite` flat configs
 │   ├── prettier-config/        # @repo/prettier-config
 │   └── typescript-config/      # @repo/typescript-config: base, node, react-library, nextjs, vite-app
