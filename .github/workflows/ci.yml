@@ -63,5 +63,5 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
-      - name: Lint, typecheck, test, build
-        run: pnpm turbo run lint typecheck test build
+      - name: Lint, typecheck, test with coverage, build
+        run: pnpm turbo run lint typecheck test:coverage build

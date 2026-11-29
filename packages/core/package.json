@@ -1,0 +1,30 @@
+{
+  "name": "@fit/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Training calculations with no UI dependencies: units, load steps, 1RM, volume",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@vitest/coverage-v8": "5.1.1",
+    "eslint": "10.15.0",
+    "fast-check": "4.10.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}
