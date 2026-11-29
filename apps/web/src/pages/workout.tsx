@@ -18,6 +18,7 @@ import { PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ExercisePicker } from "../components/exercise-picker";
+import { RestTimerBar } from "../components/rest-timer";
 import { SetDialog } from "../components/set-dialog";
 import { SetRow } from "../components/set-row";
 import { useActiveWorkout, useDbMutation, useSettings, useTemplates } from "../db/queries";
@@ -258,6 +259,8 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
           </Button>
         </div>
       )}
+
+      <RestTimerBar detail={detail} />
 
       <ExercisePicker
         isOpen={picking}

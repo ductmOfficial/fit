@@ -53,7 +53,12 @@ test("logs a set in one tap and a heavier set in at most three", async ({ page }
   await expect(set2.getByRole("button", { name: "Set 2 done", pressed: true })).toBeVisible();
   expect(taps).toBeLessThanOrEqual(3);
 
-  // The workout survives a reload mid-session.
+  // The rest timer runs after each set, and the workout and timer survive a reload.
+  const rest = page.getByRole("region", { name: "Rest" });
+  await expect(rest.getByRole("timer")).toHaveText(/^[12]:\d\d$/);
   await page.reload();
   await expect(page.getByRole("button", { name: "Set 2 done", pressed: true })).toBeVisible();
+  await expect(rest.getByRole("timer")).toHaveText(/^[12]:\d\d$/);
+  await rest.getByRole("button", { name: "Skip" }).click();
+  await expect(rest).toBeHidden();
 });

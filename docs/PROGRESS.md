@@ -27,7 +27,7 @@ and dark) against the real database in the browser.
 | 1   | Library: add, edit, archive and delete exercises | `feat/exercise-crud` | ✅     |
 | 2   | Workout templates: list and editor               | `feat/templates`     | ✅     |
 | 3   | Active workout: log sets in at most three taps   | `feat/logging`       | ✅     |
-| 4   | Rest timer from timestamps                       | `feat/rest-timer`    | ⬜     |
+| 4   | Rest timer from timestamps                       | `feat/rest-timer`    | ✅     |
 | 5   | History by week and workout detail               | `feat/history`       | ⬜     |
 
 ## P2 · Progress and body metrics
@@ -54,6 +54,7 @@ and dark) against the real database in the browser.
 | One workout in progress at a time | Starting again resumes it; a double tap never creates two workouts |
 | Finishing removes sets not marked done | They were planned, not performed; history only holds what was lifted |
 | Writes on one workout run in order | A `+` tapped twice reads the stored load each time, so no tap is lost |
+| Rest derived from the last done set | `done_at` plus the exercise's rest gives the end time, so a reload or a locked screen never loses it; only ±15 s and Skip live in localStorage |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues
