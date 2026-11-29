@@ -3,3 +3,8 @@ packages:
   - "packages/*"
 
 engineStrict: true
+
+# esbuild (through drizzle-kit and Vite) ships prebuilt binaries as optional dependencies; its
+# postinstall is not needed.
+allowBuilds:
+  esbuild: false
