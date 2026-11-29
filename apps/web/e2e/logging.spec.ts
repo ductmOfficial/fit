@@ -1,0 +1,59 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+test.use({ locale: "en-US" });
+
+async function addExercise(page: Page, query: string, name: string) {
+  await page.getByRole("button", { name: "Add exercise" }).click();
+  const picker = page.getByRole("dialog", { name: "Add exercise" });
+  await picker.getByRole("searchbox").fill(query);
+  await picker.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+}
+
+test("logs a set in one tap and a heavier set in at most three", async ({ page }) => {
+  // A first session: one set of bench press at 100 kg × 5.
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start empty workout" }).click();
+  await addExercise(page, "bench", "Bench press");
+  const first = page.getByRole("listitem", { name: "Set 1" });
+  await first.getByRole("button", { name: /reps, set 1. Edit set/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Edit set 1" });
+  await dialog.getByRole("textbox", { name: "Load (kg)" }).fill("100");
+  await dialog.getByRole("textbox", { name: "Reps" }).fill("5");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await first.getByRole("button", { name: "Set 1 done" }).click();
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("button", { name: "Finish workout" }).first().click();
+  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+
+  // The next session starts from those numbers.
+  await page.getByRole("button", { name: "Start empty workout" }).click();
+  await addExercise(page, "bench", "Bench press");
+  await page.getByRole("button", { name: "Add set" }).click();
+  await expect(page.getByText("Last time: 100 kg × 5")).toBeVisible();
+
+  let taps = 0;
+  const tap = async (target: Locator) => {
+    taps += 1;
+    await target.click();
+  };
+
+  // Unchanged set: one tap.
+  const set1 = page.getByRole("listitem", { name: "Set 1" });
+  await expect(set1.getByRole("button", { name: "Load 100 kg, set 1. Edit set" })).toBeVisible();
+  await tap(set1.getByRole("button", { name: "Set 1 done" }));
+  await expect(set1.getByRole("button", { name: "Set 1 done", pressed: true })).toBeVisible();
+  expect(taps).toBe(1);
+
+  // One load step up: at most three taps.
+  taps = 0;
+  const set2 = page.getByRole("listitem", { name: "Set 2" });
+  await tap(set2.getByRole("button", { name: "More load, set 2" }));
+  await expect(set2.getByRole("button", { name: "Load 102.5 kg, set 2. Edit set" })).toBeVisible();
+  await tap(set2.getByRole("button", { name: "Set 2 done" }));
+  await expect(set2.getByRole("button", { name: "Set 2 done", pressed: true })).toBeVisible();
+  expect(taps).toBeLessThanOrEqual(3);
+
+  // The workout survives a reload mid-session.
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Set 2 done", pressed: true })).toBeVisible();
+});

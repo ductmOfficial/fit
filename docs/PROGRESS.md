@@ -26,7 +26,7 @@ and dark) against the real database in the browser.
 | --- | ------------------------------------------------ | -------------------- | ------ |
 | 1   | Library: add, edit, archive and delete exercises | `feat/exercise-crud` | ✅     |
 | 2   | Workout templates: list and editor               | `feat/templates`     | ✅     |
-| 3   | Active workout: log sets in at most three taps   | `feat/logging`       | ⬜     |
+| 3   | Active workout: log sets in at most three taps   | `feat/logging`       | ✅     |
 | 4   | Rest timer from timestamps                       | `feat/rest-timer`    | ⬜     |
 | 5   | History by week and workout detail               | `feat/history`       | ⬜     |
 
@@ -51,10 +51,14 @@ and dark) against the real database in the browser.
 | Small typed message map instead of an i18n library | Two languages and a few dozen strings; TypeScript checks that Vietnamese has every key |
 | Settings page loads on demand                      | Its list-box code kept the main bundle above 500 kB; it is opened rarely               |
 
+| One workout in progress at a time | Starting again resumes it; a double tap never creates two workouts |
+| Finishing removes sets not marked done | They were planned, not performed; history only holds what was lifted |
+| Writes on one workout run in order | A `+` tapped twice reads the stored load each time, so no tap is lost |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues
 
-| Date       | Issue                                                               | Fix                                                       |
-| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
-| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries |
+| Date       | Issue                                                               | Fix                                                                                           |
+| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Finishing a workout left the app on an empty workout page           | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync` |
+| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                     |

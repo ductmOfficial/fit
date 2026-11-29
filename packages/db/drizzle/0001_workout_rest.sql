@@ -1,0 +1,2 @@
+ALTER TABLE "workout_exercise" ADD COLUMN "rest_s" integer DEFAULT 120 NOT NULL;--> statement-breakpoint
+ALTER TABLE "workout_exercise" ADD CONSTRAINT "workout_exercise_rest" CHECK ("workout_exercise"."rest_s" between 0 and 3600);

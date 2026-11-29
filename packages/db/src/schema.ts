@@ -151,9 +151,12 @@ export const workoutExercise = pgTable(
       .notNull()
       .references(() => exercise.id, { onDelete: "restrict" }),
     position: integer("position").notNull(),
+    // Rest after each set, copied from the template so the timer works without it.
+    restS: integer("rest_s").notNull().default(120),
   },
   (t) => [
     index("workout_exercise_workout_idx").on(t.workoutId),
+    check("workout_exercise_rest", sql`${t.restS} between 0 and 3600`),
     index("workout_exercise_exercise_idx").on(t.exerciseId),
   ],
 );
@@ -213,4 +216,6 @@ export const setting = pgTable("setting", {
 });
 
 export type Exercise = typeof exercise.$inferSelect;
+export type Workout = typeof workout.$inferSelect;
+export type SetEntry = typeof setEntry.$inferSelect;
 export type NewExercise = typeof exercise.$inferInsert;

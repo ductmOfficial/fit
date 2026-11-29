@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.17",
+    "@fit/core": "workspace:*",
     "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
