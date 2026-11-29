@@ -1,5 +1,5 @@
-import { listExercises } from "@fit/db";
-import { QueryClient, useQuery } from "@tanstack/react-query";
+import { listExercises, type Db } from "@fit/db";
+import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getDb } from "./client";
 
@@ -12,9 +12,35 @@ export const queryClient = new QueryClient({
   },
 });
 
-export function useExercises() {
+/** Every query reads local data under this key, so one invalidation refreshes them all. */
+export const DATA_KEY = "data";
+
+const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("fit");
+
+channel?.addEventListener("message", (event: MessageEvent<unknown>) => {
+  if (event.data === "invalidate") void queryClient.invalidateQueries({ queryKey: [DATA_KEY] });
+});
+
+/** Refreshes every query here and in other open tabs after a write. */
+export async function invalidateData(client: QueryClient = queryClient): Promise<void> {
+  channel?.postMessage("invalidate");
+  await client.invalidateQueries({ queryKey: [DATA_KEY] });
+}
+
+export function useExercises(includeArchived = false) {
   return useQuery({
-    queryKey: ["exercises"],
-    queryFn: async () => listExercises(await getDb()),
+    queryKey: [DATA_KEY, "exercises", { includeArchived }],
+    queryFn: async () => listExercises(await getDb(), { includeArchived }),
+  });
+}
+
+/** A mutation that runs against the database and refreshes all data when it succeeds. */
+export function useDbMutation<TInput, TResult = void>(
+  run: (db: Db, input: TInput) => Promise<TResult>,
+) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: TInput) => run(await getDb(), input),
+    onSuccess: () => invalidateData(client),
   });
 }
