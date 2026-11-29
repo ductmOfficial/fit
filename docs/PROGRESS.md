@@ -60,6 +60,10 @@ phone, axe on every page in light and dark).
 | 2   | Demo mode with eight weeks of sample data in memory          | `feat/demo`     | ⬜     |
 | 3   | Deployment config and the full README                        | `chore/release` | ⬜     |
 
+At the end of P3 and P4, all code and tests are in place. Going live needs a Vercel project
+(root `apps/web`, Node.js 24.x) and, for sync, a Postgres database with `DATABASE_URL` and
+`SIGNUP_CODE` set (README, Deployment). Lighthouse has not been run against a deployment yet.
+
 ## Decisions
 
 | Decision                                           | Reason                                                                                 |
