@@ -34,6 +34,8 @@ export interface SyncStateValues {
   authToken: string;
   /** The data key, as base64. */
   dataKey: string;
+  /** Kept so it can be shown again to add a device; as secret as the data key next to it. */
+  recoveryCode: string;
   lastSyncedAt: string;
 }
 
@@ -391,4 +393,22 @@ export async function replaceWithSnapshot(
     await tx.delete(syncOutbox);
   });
   await applyChanges(db, changes, nowMs);
+}
+
+/**
+ * True when this device holds data of its own: anything beyond the untouched built-in library.
+ * A device with its own data must confirm before a join replaces it.
+ */
+export async function hasOwnData(db: DbOrTx): Promise<boolean> {
+  const { rows } = await db.execute<{ own: boolean }>(sql`
+    select exists (select 1 from ${workout})
+        or exists (select 1 from ${workoutTemplate})
+        or exists (select 1 from ${bodyMetric})
+        or exists (select 1 from ${setting})
+        or exists (
+          select 1 from ${exercise}
+          where ${exercise.builtinKey} is null or ${exercise.archivedAt} is not null
+        ) as own
+  `);
+  return rows[0]?.own ?? false;
 }

@@ -18,6 +18,7 @@ import {
   deviceId,
   exportAggregate,
   getSyncState,
+  hasOwnData,
   importAggregate,
   pendingCount,
   replaceWithSnapshot,
@@ -295,5 +296,16 @@ describe("device state", () => {
     await clearSyncState(phone);
     expect(await getSyncState(phone, "lastSeq")).toBeUndefined();
     expect(await deviceId(phone)).toBe(id);
+  });
+});
+
+describe("hasOwnData", () => {
+  it("ignores the untouched built-in library and notices anything else", async () => {
+    expect(await hasOwnData(phone)).toBe(false);
+    await setExerciseArchived(phone, builtinExerciseId("dip"), true);
+    expect(await hasOwnData(phone)).toBe(true);
+    expect(await hasOwnData(laptop)).toBe(false);
+    await saveBodyWeight(laptop, "2026-11-29", 72_400);
+    expect(await hasOwnData(laptop)).toBe(true);
   });
 });

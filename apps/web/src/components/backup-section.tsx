@@ -18,7 +18,8 @@ const ERRORS: Record<BackupError["reason"], MessageKey> = {
   "invalid-data": "backup.invalid",
 };
 
-async function saveCurrentData() {
+/** Downloads a backup of the data on this device. */
+export async function saveCurrentData(): Promise<void> {
   const backup = await exportBackup(await getDb());
   downloadJson(`fit-backup-${toLocalDay(new Date())}.json`, backup);
 }
