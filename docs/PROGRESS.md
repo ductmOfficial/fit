@@ -22,7 +22,13 @@ and dark) against the real database in the browser.
 
 ## P1 · Logging
 
-⬜ Not started.
+| #   | Step                                             | Branch               | Status |
+| --- | ------------------------------------------------ | -------------------- | ------ |
+| 1   | Library: add, edit, archive and delete exercises | `feat/exercise-crud` | ✅     |
+| 2   | Workout templates: list and editor               | `feat/templates`     | ⬜     |
+| 3   | Active workout: log sets in at most three taps   | `feat/logging`       | ⬜     |
+| 4   | Rest timer from timestamps                       | `feat/rest-timer`    | ⬜     |
+| 5   | History by week and workout detail               | `feat/history`       | ⬜     |
 
 ## P2 · Progress and body metrics
 
