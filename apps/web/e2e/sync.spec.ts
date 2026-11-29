@@ -8,6 +8,8 @@ async function openSync(page: Page) {
 }
 
 test("two browsers sync through the server, end to end encrypted", async ({ browser }) => {
+  // Two browsers each load the app and its database runtime.
+  test.setTimeout(120_000);
   const phone = await (await browser.newContext({ locale: "en-US" })).newPage();
   const laptop = await (await browser.newContext({ locale: "en-US" })).newPage();
 
@@ -23,7 +25,9 @@ test("two browsers sync through the server, end to end encrypted", async ({ brow
   await sync.getByRole("button", { name: "Turn on sync" }).click();
   const code = (await phone.getByLabel("Recovery code").textContent()) ?? "";
   expect(code).toMatch(/^([0-9A-Z]{4}-){6}[0-9A-Z]{2}$/);
-  await sync.getByRole("checkbox", { name: "I have saved this code" }).check({ force: true });
+  // Tap the label, as a person would; the React Aria input itself is visually hidden.
+  await sync.getByText("I have saved this code").click();
+  await expect(sync.getByRole("checkbox", { name: "I have saved this code" })).toBeChecked();
   await sync.getByRole("button", { name: "Done" }).click();
   await expect(sync.getByText(/^Last synced/)).toBeVisible();
 

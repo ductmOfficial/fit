@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "db:server": "node scripts/server-schema.ts"
+    "db:server": "node scripts/server-schema.ts",
+    "icons": "node scripts/render-icons.ts"
   },
   "dependencies": {
     "@ductmofficial/sen-ui": "0.5.0",
@@ -26,7 +27,8 @@
     "lucide-react": "1.77.0",
     "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "workbox-window": "7.4.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -50,6 +52,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "8.3.8",
+    "vite-plugin-pwa": "2.0.0",
     "vitest": "5.1.1"
   }
 }
