@@ -6,6 +6,21 @@
 @import "@ductmofficial/sen-ui/styles.css";
 @import "@ductmofficial/sen-ui/tailwind.css";
 
+/* Chart line colour per theme, checked against each surface (lightness band, chroma, 3:1). */
+:root {
+  --fit-chart-line: #2563eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fit-chart-line: #3b82f6;
+  }
+}
+
+[data-theme="dark"] {
+  --fit-chart-line: #3b82f6;
+}
+
 @layer base {
   html {
     color-scheme: light dark;

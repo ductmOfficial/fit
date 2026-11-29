@@ -35,7 +35,7 @@ and dark) against the real database in the browser.
 | #   | Step                                         | Branch                 | Status |
 | --- | -------------------------------------------- | ---------------------- | ------ |
 | 1   | Personal records and a trophy on record sets | `feat/records`         | ✅     |
-| 2   | Exercise page: records, charts and history   | `feat/exercise-detail` | ⬜     |
+| 2   | Exercise page: records, charts and history   | `feat/exercise-detail` | ✅     |
 | 3   | Body weight: daily entry and chart           | `feat/body-weight`     | ⬜     |
 | 4   | JSON backup and restore                      | `feat/backup`          | ⬜     |
 
@@ -61,6 +61,7 @@ and dark) against the real database in the browser.
 | Writes on one workout run in order | A `+` tapped twice reads the stored load each time, so no tap is lost |
 | Rest derived from the last done set | `done_at` plus the exercise's rest gives the end time, so a reload or a locked screen never loses it; only ±15 s and Skip live in localStorage |
 | Records count working sets with load and reps | Warm-ups and empty sets never set a record; a set is compared with sessions that started earlier |
+| Hand-written SVG charts | One series per chart, a crosshair with arrow keys and the numbers as a table; no chart library in the bundle |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues

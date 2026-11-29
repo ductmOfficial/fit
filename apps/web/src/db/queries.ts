@@ -1,5 +1,7 @@
 import {
+  exerciseSessions,
   getActiveWorkout,
+  getExercise,
   getSettings,
   getTemplate,
   getWorkout,
@@ -55,6 +57,18 @@ export function useTemplate(id: string) {
     queryKey: [DATA_KEY, "template", id],
     // `null` rather than `undefined`: React Query does not accept undefined results.
     queryFn: async () => (await getTemplate(await getDb(), id)) ?? null,
+  });
+}
+
+export function useExerciseProgress(exerciseId: string) {
+  return useQuery({
+    queryKey: [DATA_KEY, "exercise-progress", exerciseId],
+    queryFn: async () => {
+      const db = await getDb();
+      const exercise = await getExercise(db, exerciseId);
+      if (!exercise) return null;
+      return { exercise, sessions: await exerciseSessions(db, exerciseId) };
+    },
   });
 }
 

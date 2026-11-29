@@ -1,7 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/library", "/settings", "/no-such-page"];
+const PAGES = [
+  "/",
+  "/library",
+  "/library/builtin:bench-press",
+  "/templates/new",
+  "/workout",
+  "/history",
+  "/settings",
+  "/no-such-page",
+];
 
 test.use({ locale: "en-US" });
 
