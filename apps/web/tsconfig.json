@@ -2,7 +2,7 @@
   "extends": "@repo/typescript-config/vite-app.json",
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
-    "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"],
+    "types": ["vite/client", "vite-plugin-pwa/client", "node", "@testing-library/jest-dom/vitest"],
     "allowImportingTsExtensions": true
   },
   "include": [

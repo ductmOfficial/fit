@@ -54,7 +54,11 @@ phone, axe on every page in light and dark).
 
 ## P4 · PWA and polish
 
-⬜ Not started.
+| #   | Step                                                         | Branch          | Status |
+| --- | ------------------------------------------------------------ | --------------- | ------ |
+| 1   | Offline app: service worker, install, update prompt, storage | `feat/pwa`      | ✅     |
+| 2   | Demo mode with eight weeks of sample data in memory          | `feat/demo`     | ⬜     |
+| 3   | Deployment config and the full README                        | `chore/release` | ⬜     |
 
 ## Decisions
 

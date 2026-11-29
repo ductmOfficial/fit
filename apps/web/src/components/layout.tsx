@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { useT } from "../i18n/translate";
+import { useUpdateReady } from "../lib/update";
 import type { MessageKey } from "../i18n/messages";
 
 const NAV: readonly {
@@ -29,6 +30,7 @@ const NAV: readonly {
  */
 export function Layout() {
   const t = useT();
+  const reload = useUpdateReady();
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
       <a
@@ -43,6 +45,21 @@ export function Layout() {
           <span className="text-sen-sm text-sen-fg-muted">{t("app.tagline")}</span>
         </Link>
       </header>
+      {reload && (
+        <div
+          role="status"
+          className="mx-4 mb-2 flex items-center justify-between gap-3 rounded-sen-md bg-sen-surface px-3 py-2"
+        >
+          <span>{t("update.ready")}</span>
+          <button
+            type="button"
+            onClick={reload}
+            className="min-h-11 rounded-sen-md px-3 font-semibold text-sen-accent-text hover:bg-sen-surface-hover focus-visible:outline-2 focus-visible:outline-sen-focus-ring"
+          >
+            {t("update.reload")}
+          </button>
+        </div>
+      )}
       <main id="main" tabIndex={-1} className="flex-1 px-4 pb-28 focus:outline-none md:pb-8">
         <Outlet />
       </main>

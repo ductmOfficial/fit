@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./app";
 import { queryClient } from "./db/queries";
+import { registerServiceWorker } from "./lib/pwa";
 import { createAppRouter } from "./routes";
 
 const root = document.getElementById("root");
@@ -15,3 +16,5 @@ createRoot(root).render(
     <App router={createAppRouter()} queryClient={queryClient} />
   </StrictMode>,
 );
+
+registerServiceWorker();

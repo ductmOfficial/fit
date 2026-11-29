@@ -7,6 +7,7 @@ import { SyncSection } from "../components/sync-section";
 import { useDbMutation, useSettings } from "../db/queries";
 import { useT } from "../i18n/translate";
 import { formatLoad } from "../lib/format";
+import { usePersistence } from "../lib/storage";
 import {
   LOCALES,
   THEMES,
@@ -25,6 +26,7 @@ export function SettingsPage() {
   const settings = useSettings().data ?? DEFAULT_SETTINGS;
   const save = useDbMutation(saveSettings);
   const unit = settings.unit;
+  const persistence = usePersistence();
   return (
     <section aria-labelledby="settings-title" className="flex max-w-sm flex-col gap-6">
       <h1 id="settings-title" className="text-2xl font-semibold">
@@ -82,6 +84,11 @@ export function SettingsPage() {
           </SelectItem>
         ))}
       </Select>
+      {persistence && persistence !== "unknown" && (
+        <p className="text-sen-sm text-sen-fg-muted">
+          {persistence === "persistent" ? t("storage.persistent") : t("storage.bestEffort")}
+        </p>
+      )}
       <SyncSection />
       <BackupSection />
     </section>

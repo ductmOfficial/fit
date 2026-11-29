@@ -216,6 +216,11 @@ const en = {
   "sync.wrongSignupCode": "The signup code is not right.",
   "sync.signupClosed": "The server does not accept new sync spaces.",
   "sync.failed": "Could not reach the server. Try again when you are online.",
+  "update.ready": "A new version is ready.",
+  "update.reload": "Reload",
+  "storage.persistent": "The browser keeps this app's data even when space runs low.",
+  "storage.bestEffort":
+    "The browser may clear this app's data when space runs low. Install the app, turn on sync or keep a backup.",
   "settings.title": "Settings",
   "settings.language": "Language",
   "settings.theme": "Theme",
@@ -460,6 +465,11 @@ const vi: Record<MessageKey, string> = {
   "sync.wrongSignupCode": "Mã đăng ký không đúng.",
   "sync.signupClosed": "Server không nhận thêm không gian đồng bộ mới.",
   "sync.failed": "Không kết nối được server. Thử lại khi có mạng.",
+  "update.ready": "Đã có phiên bản mới.",
+  "update.reload": "Tải lại",
+  "storage.persistent": "Trình duyệt giữ dữ liệu của app kể cả khi máy sắp hết dung lượng.",
+  "storage.bestEffort":
+    "Trình duyệt có thể xoá dữ liệu của app khi máy hết dung lượng. Hãy cài app, bật đồng bộ hoặc giữ bản sao lưu.",
   "settings.title": "Cài đặt",
   "settings.language": "Ngôn ngữ",
   "settings.theme": "Giao diện",
