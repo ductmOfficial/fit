@@ -117,7 +117,7 @@ Versions follow the lockfile of the existing projects; no major upgrades. New de
 
 Charts are hand-written SVG; no chart library.
 
-**Proposed for Sen UI**: NumberField/Stepper, SegmentedControl, Switch, Toast.
+**Proposed for Sen UI**: NumberField/Stepper (`apps/web/src/components/number-input.tsx` for now), SegmentedControl, Switch, Toast.
 
 ## 8. Repository layout
 

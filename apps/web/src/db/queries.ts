@@ -1,4 +1,4 @@
-import { listExercises, type Db } from "@fit/db";
+import { getTemplate, listExercises, listTemplates, type Db } from "@fit/db";
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getDb } from "./client";
@@ -31,6 +31,21 @@ export function useExercises(includeArchived = false) {
   return useQuery({
     queryKey: [DATA_KEY, "exercises", { includeArchived }],
     queryFn: async () => listExercises(await getDb(), { includeArchived }),
+  });
+}
+
+export function useTemplates() {
+  return useQuery({
+    queryKey: [DATA_KEY, "templates"],
+    queryFn: async () => listTemplates(await getDb()),
+  });
+}
+
+export function useTemplate(id: string) {
+  return useQuery({
+    queryKey: [DATA_KEY, "template", id],
+    // `null` rather than `undefined`: React Query does not accept undefined results.
+    queryFn: async () => (await getTemplate(await getDb(), id)) ?? null,
   });
 }
 

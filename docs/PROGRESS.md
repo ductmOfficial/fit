@@ -25,7 +25,7 @@ and dark) against the real database in the browser.
 | #   | Step                                             | Branch               | Status |
 | --- | ------------------------------------------------ | -------------------- | ------ |
 | 1   | Library: add, edit, archive and delete exercises | `feat/exercise-crud` | ✅     |
-| 2   | Workout templates: list and editor               | `feat/templates`     | ⬜     |
+| 2   | Workout templates: list and editor               | `feat/templates`     | ✅     |
 | 3   | Active workout: log sets in at most three taps   | `feat/logging`       | ⬜     |
 | 4   | Rest timer from timestamps                       | `feat/rest-timer`    | ⬜     |
 | 5   | History by week and workout detail               | `feat/history`       | ⬜     |
@@ -50,6 +50,8 @@ and dark) against the real database in the browser.
 | Sync with a recovery code, passkeys later          | Smallest secure design for one user; a passkey can wrap the same data key              |
 | Small typed message map instead of an i18n library | Two languages and a few dozen strings; TypeScript checks that Vietnamese has every key |
 | Settings page loads on demand                      | Its list-box code kept the main bundle above 500 kB; it is opened rarely               |
+
+| Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues
 
