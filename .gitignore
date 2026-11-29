@@ -23,3 +23,7 @@ PROGRESS.vi.md
 
 # Local-only Vietnamese README
 README.vi.md
+
+# Playwright
+playwright-report/
+test-results/

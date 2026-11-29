@@ -60,15 +60,19 @@ pnpm install          # also installs the commit-msg hook
 
 ## Commands
 
-| Command                  | What it does                   |
-| ------------------------ | ------------------------------ |
-| `pnpm dev`               | App on http://localhost:3800   |
-| `pnpm build`             | Builds every package and app   |
-| `pnpm lint`              | ESLint, no warnings allowed    |
-| `pnpm typecheck`         | TypeScript without emitting    |
-| `pnpm test`              | Unit and component tests       |
-| `pnpm test:coverage`     | Tests with coverage thresholds |
-| `pnpm format` / `:check` | Prettier write / check         |
+| Command                  | What it does                                        |
+| ------------------------ | --------------------------------------------------- |
+| `pnpm dev`               | App on http://localhost:3800                        |
+| `pnpm build`             | Builds every package and app                        |
+| `pnpm lint`              | ESLint, no warnings allowed                         |
+| `pnpm typecheck`         | TypeScript without emitting                         |
+| `pnpm test`              | Unit and component tests                            |
+| `pnpm test:coverage`     | Tests with coverage thresholds                      |
+| `pnpm e2e`               | Browser tests with Playwright and axe (build first) |
+| `pnpm format` / `:check` | Prettier write / check                              |
+
+Browser tests use Playwright's Chromium. To use an installed Chrome instead, set `CHROME_PATH`, for
+example `CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" pnpm e2e`.
 
 Data stays in the browser's IndexedDB (`idb://fit`) on port 3800; clearing site data for
 `localhost:3800` starts from an empty library again.

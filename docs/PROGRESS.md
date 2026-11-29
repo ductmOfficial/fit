@@ -14,7 +14,11 @@ Scope and behaviour are in [SPEC.md](SPEC.md); working rules in [CONVENTIONS.md]
 | 2   | `@fit/core` units, 1RM and volume; ADR 0001               | `feat/core`             | ✅     |
 | 3   | `@fit/db` schema, migrations, exercise seed; ADR 0002–3   | `feat/db`               | ✅     |
 | 4   | App shell: router, locales, themes, Sen UI, library page  | `feat/web-shell`        | ✅     |
-| 5   | Browser CI job: Playwright and axe                        | `ci/browser`            | ⬜     |
+| 5   | Browser CI job: Playwright and axe                        | `ci/browser`            | ✅     |
+
+At the end of P0: 25 tests in `@fit/core` (100 % coverage), 23 in `@fit/db` (97 %), 28 unit and
+component tests in `apps/web` (100 % lines), and 26 browser tests (desktop and phone, axe in light
+and dark) against the real database in the browser.
 
 ## P1 · Logging
 
