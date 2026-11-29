@@ -71,14 +71,12 @@ describe("rest timer", () => {
     act(() => {
       vi.setSystemTime(new Date(start.getTime() + 120_000));
     });
-    // The display catches up on its next one-second tick; vi.waitFor also nudges the fake clock
-    // forward while it polls, so allow a few seconds past zero.
-    await vi.waitFor(
-      () => {
-        expect(screen.getByRole("timer")).toHaveTextContent(/^\+0:0\d$/);
-      },
-      { timeout: 5000 },
-    );
+    // The display catches up on its next one-second tick. findByText polls with real timers and
+    // leaves the fake clock alone (vi.waitFor would push it on, past the moment of the alert).
+    expect(
+      await screen.findByText("Rest over", { selector: "[role=status]" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("timer")).toHaveTextContent("+0:00");
     expect(screen.getByRole("status")).toHaveTextContent("Rest over");
     expect(vibrate).toHaveBeenCalledTimes(1);
   });
