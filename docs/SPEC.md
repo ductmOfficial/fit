@@ -1,0 +1,172 @@
+# fit — product and technical specification
+
+- Status: approved
+- Date: 2026-11-29
+- Source of truth for scope, data model and phases. Changes to this file go through a pull request and state the reason.
+
+## 1. Goal and users
+
+A strength-training log for one person, used on a phone at the gym (weak network, often one hand free). Watch workout apps record duration and heart rate but not sets, reps or load; `fit` fills that gap.
+
+Goals:
+
+- Log a set in **at most 3 taps**.
+- See progress over time.
+- Keep the same data on a phone and a laptop, with the cloud unable to read it.
+
+| Screen          | Answers                                             |
+| --------------- | --------------------------------------------------- |
+| Today           | What am I training today? Is a workout in progress? |
+| Active workout  | What is the next set, and what did I do last time?  |
+| Exercise detail | Am I getting stronger on this lift? What is my PR?  |
+| History         | What did I train this week and this month?          |
+| Body metrics    | Where is my body weight heading?                    |
+| Settings › Sync | Is this device synced, and when was the last sync?  |
+
+## 2. Scope
+
+| Tier   | Features                                                                                                                                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MVP    | Exercise library · Workout templates · Logging sets/reps/load with optional RPE · Rest timer · History and PRs · Body weight · Progress charts · JSON backup/restore · Encrypted sync between devices · Offline PWA |
+| Later  | Weekly programs · Body measurements · Manual cardio (duration, distance) · Progression suggestions · `.ics` reminders · Unlock sync with a passkey                                                                  |
+| Future | Import Apple Health `export.xml` to attach duration and heart rate to workouts · Expo app reusing `@fit/core`                                                                                                       |
+| Out    | Meal plans and calorie goals · Medical or injury advice · Social features · Multiple users                                                                                                                          |
+
+## 3. MVP features and acceptance criteria
+
+| Feature          | Done when                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Exercise library | About 40 built-in exercises in English and Vietnamese, each with a fixed id. Custom exercises can be added, edited and archived. An exercise with history can only be archived, never deleted (unit test).                                       |
+| Templates        | A template holds exercises with target sets, rep range and rest time; it can be edited and reordered, and a workout can start from it.                                                                                                           |
+| Logging          | A set is prefilled from the last session (or the template target). **An E2E test counts clicks: an unchanged set takes 1 tap; changing the load by one step takes 3.** Closing the tab mid-workout loses nothing.                                |
+| Rest timer       | Starts after each set. Computed from timestamps, not by counting intervals: locking the screen for 2 minutes and coming back shows the right time (fake-timer test). Vibrates or beeps while the app is open.                                    |
+| History and PRs  | Workouts listed by week, with a detail view. PRs for heaviest load, estimated 1RM and volume. A trophy appears as soon as a logged set beats a record.                                                                                           |
+| Body weight      | One value per day. Shown in kg or lb; a round trip through storage changes the shown value by at most 0.1.                                                                                                                                       |
+| Charts           | Estimated 1RM and volume per exercise, body weight over time. Each chart has a data table alternative; axe passes.                                                                                                                               |
+| JSON backup      | Export then restore into an empty database yields identical data (comparison test). A file with an unknown version is rejected with a clear message and nothing is overwritten.                                                                  |
+| Sync             | Two browsers that log offline and then sync end with the same data (E2E, two contexts). Property test: changes applied in any order converge. The server stores only ciphertext. A new device joins with the recovery code and pulls everything. |
+| PWA              | With the network off, the app opens and a workout can be logged. The app requests persistent storage.                                                                                                                                            |
+
+## 4. Screens
+
+1. **Today**: workout in progress, templates, "Empty workout".
+2. **Active workout**: one card per exercise with set rows (load · reps · RPE · ✓); rest-timer bar pinned to the bottom; large controls in the lower half for one-thumb use.
+3. **Templates**: list and editor.
+4. **Library**: searchable list; exercise detail with PRs, charts and history.
+5. **History**: list by week and workout detail.
+6. **Body metrics**: quick entry and chart.
+7. **Settings**: unit (kg/lb), load step, default rest, language, theme, backup/restore, **Sync** (turn on, show the recovery code once, join a device, status, "Sync now").
+
+## 5. Data model
+
+Measurements are integers in the smallest unit: load in grams, distance in metres, time in seconds, lengths in millimetres. RPE is stored ×10 (8.5 → 85).
+
+### Local database (PGlite)
+
+Every synced table has a text `id` (a random UUID created on the device; built-in exercises use fixed ids), `updated_at` and `deleted_at` (tombstone).
+
+| Table               | Main columns                                                                                                                                                        | Sync aggregate         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `exercise`          | `builtin_key` (null for custom), `name`, `kind` (`strength` / `cardio`), `equipment`, `muscle_group`, `archived_at`                                                 | own                    |
+| `workout_template`  | `name`, `notes`, `position`, `archived_at`                                                                                                                          | template with its rows |
+| `template_exercise` | `template_id` → template (cascade), `exercise_id` → exercise, `position`, `target_sets`, `reps_min`, `reps_max`, `rest_s`                                           | template with its rows |
+| `workout`           | `template_id` → template (set null), `started_at`, `ended_at`, `notes`                                                                                              | **one workout, whole** |
+| `workout_exercise`  | `workout_id` → workout (cascade), `exercise_id` → exercise (restrict), `position`                                                                                   | one workout, whole     |
+| `set_entry`         | `workout_exercise_id` → workout_exercise (cascade), `position`, `kind` (`warmup` / `working`), `weight_g`, `reps`, `rpe_x10`, `duration_s`, `distance_m`, `done_at` | one workout, whole     |
+| `body_metric`       | `measured_on` date, `kind` (`weight` in the MVP), `value`; unique (`measured_on`, `kind`)                                                                           | own                    |
+| `setting`           | `key`, `value` jsonb: unit, load step, default rest                                                                                                                 | own                    |
+| `sync_outbox`       | `aggregate_type`, `aggregate_id`; written by triggers                                                                                                               | local only             |
+| `sync_clock`        | `aggregate_type`, `aggregate_id`, `hlc`                                                                                                                             | local only             |
+| `sync_state`        | `device_id`, `last_seq`, wrapped data key                                                                                                                           | local only             |
+
+Theme and language live in `localStorage` and belong to the device. PRs and 1RM are computed by `@fit/core`, not stored; a cache table is added only if measurements show it is needed. Bodyweight exercises record added load in `weight_g`.
+
+### Server database (Postgres)
+
+| Table       | Columns                                                                  |
+| ----------- | ------------------------------------------------------------------------ |
+| `spaces`    | `id`, `auth_hash` (SHA-256 of the auth key), `wrapped_key`, `created_at` |
+| `changes`   | `seq`, `space_id`, `device_id`, `iv`, `ciphertext`, `created_at`         |
+| `snapshots` | `space_id`, `seq`, `iv`, `ciphertext`                                    |
+
+## 6. Sync design
+
+- **Capture**: `AFTER INSERT OR UPDATE OR DELETE` triggers write the aggregate of each changed row to `sync_outbox`; the code that writes data does not change. Remote changes are applied with `SET LOCAL fit.applying = 'on'`, which the triggers check, so they are not sent back.
+- **Conflicts**: per aggregate, the version with the larger hybrid logical clock (wall time, counter, device id) wins, a delete included. A workout always travels with all its exercises and sets, so it never arrives half-written.
+- **Keys**: a random 256-bit data key encrypts everything. A 128-bit recovery code, through HKDF-SHA-256, derives (a) a key that wraps the data key (AES-KW) and (b) an auth key; the server stores only the hash of the auth key. A batch is serialised to JSON, gzipped (`CompressionStream`) and encrypted with AES-256-GCM under a fresh 96-bit IV. A passkey added later wraps the same data key, so nothing else changes.
+- **Server**: functions under `apps/web/api/` on the same domain as the app. `POST /api/space` (requires `SIGNUP_CODE`), `GET /api/space/key`, `POST /api/sync/push` (batches up to 1 MB), `GET /api/sync/pull?after=<seq>`, snapshot upload and download. Requests carry `Authorization: Bearer <auth key>`.
+- **Joining**: a new device downloads the latest snapshot, then pulls later changes. A device that already has data must choose to replace it, and the app downloads a backup first. Two datasets are never merged.
+- **Cadence**: push a few seconds after each write; pull when the app opens, when the tab becomes visible and every 5 minutes.
+- **What the server sees**: number of devices, time and size of each batch. It never sees exercises, loads, notes or body metrics.
+
+## 7. Tech stack
+
+Versions follow the lockfile of the existing projects; no major upgrades. New dependencies are pinned exactly and must be at least 14 days old.
+
+| Choice                                                 | Version                       | Reason                                                                |
+| ------------------------------------------------------ | ----------------------------- | --------------------------------------------------------------------- |
+| Node / pnpm / Turborepo / TypeScript (strict)          | 24 / 12.14 / 2.11 / 6.0       | Same toolchain as the template                                        |
+| Vite SPA + React                                       | 8.3 / 19.3                    | Local-first; static hosting plus a few functions; no SSR needed       |
+| TanStack Router / Query                                | 1.170 / 5.108                 | Typed routes; query invalidation after writes, broadcast across tabs  |
+| PGlite in a Web Worker + Drizzle                       | 0.5.17 / 0.45.4 (kit 0.31)    | Real SQL on the device, same migrations in the browser and Node tests |
+| Sen UI + React Aria Components + Tailwind              | 0.5.0 / 1.22 / 4.3            | Shared UI library; missing components are written in the app first    |
+| react-hook-form + zod                                  | 7.91 / 4.6                    | Forms and backup validation                                           |
+| vite-plugin-pwa                                        | 2.0                           | Offline shell and install                                             |
+| Server: `pg` + Drizzle on Neon (Postgres)              | `pg` 8.23                     | Ciphertext store; WebCrypto from Node 24, no crypto dependency        |
+| Vitest + fast-check, Testing Library, Playwright + axe | 5.1 / 4.10, 16.3, 1.65 / 4.14 | Unit, property, component, E2E and accessibility tests                |
+
+Charts are hand-written SVG; no chart library.
+
+**Proposed for Sen UI**: NumberField/Stepper, SegmentedControl, Switch, Toast.
+
+## 8. Repository layout
+
+```
+apps/web            Vite PWA; apps/web/api/ holds thin server functions
+packages/core       @fit/core — pure: units, rounding to load steps, 1RM (Epley), volume, PRs, progression rules
+packages/sync       @fit/sync — pure: HLC, merge rule, encryption, batch format; used by client and server
+packages/db         @fit/db — local and server schema, migrations, outbox triggers, queries, backup, seed
+packages/*-config   shared ESLint, Prettier and TypeScript configs
+```
+
+Pure packages import neither React nor any framework, and keep coverage above 90%.
+
+## 9. Phases
+
+Estimates assume about 4 hours per week.
+
+| Phase             | Content                                                                                                                                     | Hours     | Done when                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------- |
+| P0 Foundation     | CI (Verify + Browser), `@fit/core`, `@fit/db` (worker, migrations, seed, sync-ready schema), app shell (router, i18n, themes, Sen UI), ADRs | 12–15     | CI green; the app lists the exercise library from PGlite |
+| P1 Logging        | Library, templates, active workout, rest timer, history                                                                                     | 20–25     | E2E logs a full workout within the 3-tap criterion       |
+| P2 Progress       | PRs, charts, body weight, JSON backup/restore                                                                                               | 12–16     | Section 3 criteria met; pure package coverage above 90%  |
+| P3 Sync           | `@fit/sync`, outbox, server functions, snapshots, Sync screen                                                                               | 18–25     | Sync criteria in section 3 met                           |
+| P4 PWA and polish | Offline install, demo mode, accessibility pass, README, deployment                                                                          | 10–12     | Logging works offline; Lighthouse passes                 |
+| **Total**         |                                                                                                                                             | **72–93** |                                                          |
+
+If time runs short, cut demo mode first, then "Later" features. Tests, README and core features stay.
+
+## 10. Testing and quality
+
+- `@fit/core`, `@fit/sync`: coverage above 90%; property tests with fast-check (unit round trips do not drift, PRs never decrease, sync converges under any delivery order).
+- `@fit/db` and server functions: tests on PGlite in Node; no test needs a hosted database.
+- Components: Vitest + Testing Library.
+- E2E: Playwright + axe at 390 px width, light and dark, English and Vietnamese, click counting, two contexts syncing through a local server.
+- Every pull request: format, lint, typecheck, test, build green. Target WCAG 2.2 AA.
+
+## 11. Risks, legal and privacy
+
+- **Lost recovery code**: the cloud copy becomes unreadable; each device keeps its own data. The app asks the user to confirm the code is saved before sync turns on.
+- **Metadata**: the server can infer training times from batch timestamps. Accepted and documented.
+- **Safari storage eviction**: non-installed sites can lose IndexedDB data after a period of no use. Mitigations: request persistent storage, prompt to install, sync.
+- **First load**: PGlite downloads about 15 MB; the service worker caches it afterwards.
+- **Health data**: no analytics or error tracking in the MVP; no personal data in URLs, logs or calendar titles; backup export warns that the file contains health data. Secrets live only in the hosting provider's settings.
+- **Content**: exercise names and descriptions are written for this project, not copied from other databases.
+- **Not medical advice**: progression suggestions are simple rules and say so.
+
+## 12. Assumptions
+
+- One user.
+- Default unit kg; load step 2.5 kg / 5 lb.
+- Weeks start on Monday; dates use the device time zone.
+- MIT licence.
