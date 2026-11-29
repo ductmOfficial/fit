@@ -1,4 +1,4 @@
-import { displayMass, type MassUnit } from "@fit/core";
+import { GRAMS_PER_KILOGRAM, GRAMS_PER_POUND, displayMass, type MassUnit } from "@fit/core";
 
 import type { Locale } from "./preferences";
 
@@ -25,4 +25,35 @@ export function parseDecimal(text: string): number | null {
   if (normalised === "" || normalised === ".") return null;
   const value = Number(normalised);
   return Number.isFinite(value) ? value : null;
+}
+
+/** Volume (gram-reps) as whole kg or lb, the way lifters quote it. */
+export function formatVolume(gramReps: number, unit: MassUnit, locale: Locale): string {
+  const perUnit = unit === "kg" ? GRAMS_PER_KILOGRAM : GRAMS_PER_POUND;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(
+    gramReps / perUnit,
+  )} ${unit}`;
+}
+
+/** A date such as "Sun, 29 Nov" in the device's time zone. */
+export function formatDay(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
+
+/** A date such as "29 Nov 2026". */
+export function formatDate(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+/** Whole minutes between two times, never negative. */
+export function minutesBetween(start: Date, end: Date): number {
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 60_000));
 }

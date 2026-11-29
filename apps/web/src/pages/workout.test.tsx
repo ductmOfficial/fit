@@ -196,7 +196,8 @@ describe("finishing", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Finish workout" }));
     await user.click(firstOf(screen.getAllByRole("button", { name: "Finish workout" })));
-    expect(await screen.findByRole("heading", { name: "Today" })).toBeVisible();
+    expect(await screen.findByText("1 working sets · volume 0 kg")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Push" })).toBeVisible();
     expect(await getActiveWorkout(db)).toBeUndefined();
   });
 
@@ -204,9 +205,11 @@ describe("finishing", () => {
     await startWorkout(db, { templateId: await pushTemplate() });
     for (const set of await activeSets()) await updateSet(db, set.id, { done: true });
     const user = userEvent.setup();
-    await renderAt("/workout");
+    const router = await renderAt("/workout");
     await user.click(await screen.findByRole("button", { name: "Finish workout" }));
-    expect(await screen.findByRole("heading", { name: "Today" })).toBeVisible();
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/history\//);
+    });
   });
 
   it("warns that finishing with nothing done discards the workout", async () => {

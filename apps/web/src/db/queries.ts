@@ -4,6 +4,7 @@ import {
   getTemplate,
   getWorkout,
   listExercises,
+  listWorkoutSummaries,
   listTemplates,
   type Db,
 } from "@fit/db";
@@ -54,6 +55,20 @@ export function useTemplate(id: string) {
     queryKey: [DATA_KEY, "template", id],
     // `null` rather than `undefined`: React Query does not accept undefined results.
     queryFn: async () => (await getTemplate(await getDb(), id)) ?? null,
+  });
+}
+
+export function useWorkoutSummaries() {
+  return useQuery({
+    queryKey: [DATA_KEY, "workouts"],
+    queryFn: async () => listWorkoutSummaries(await getDb()),
+  });
+}
+
+export function useWorkout(id: string) {
+  return useQuery({
+    queryKey: [DATA_KEY, "workout", id],
+    queryFn: async () => (await getWorkout(await getDb(), id)) ?? null,
   });
 }
 

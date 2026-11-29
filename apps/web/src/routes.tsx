@@ -14,6 +14,11 @@ import { TodayPage } from "./pages/today";
 // load on demand.
 const LibraryPage = lazyRouteComponent(() => import("./pages/library"), "LibraryPage");
 const WorkoutPage = lazyRouteComponent(() => import("./pages/workout"), "WorkoutPage");
+const HistoryPage = lazyRouteComponent(() => import("./pages/history"), "HistoryPage");
+const WorkoutDetailPage = lazyRouteComponent(
+  () => import("./pages/workout-detail"),
+  "WorkoutDetailPage",
+);
 const SettingsPage = lazyRouteComponent(() => import("./pages/settings"), "SettingsPage");
 // The template editor is used away from the gym; loading it on demand also keeps its param types
 // from depending on the route tree that includes it.
@@ -45,6 +50,16 @@ const workoutRoute = createRoute({
   path: "/workout",
   component: WorkoutPage,
 });
+const historyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/history",
+  component: HistoryPage,
+});
+const workoutDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/history/$workoutId",
+  component: WorkoutDetailPage,
+});
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -65,6 +80,8 @@ const routeTree = rootRoute.addChildren([
   todayRoute,
   libraryRoute,
   workoutRoute,
+  historyRoute,
+  workoutDetailRoute,
   settingsRoute,
   newTemplateRoute,
   templateRoute,

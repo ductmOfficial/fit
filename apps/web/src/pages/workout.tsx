@@ -112,6 +112,16 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
       () => undefined,
     );
   };
+  // A finished workout opens its summary; one with nothing done was discarded.
+  const finishAndShow = () => {
+    finish.mutateAsync(undefined).then(
+      (result) =>
+        void (result.discarded
+          ? navigate({ to: "/" })
+          : navigate({ to: "/history/$workoutId", params: { workoutId: workout.id } })),
+      () => undefined,
+    );
+  };
 
   const lastTime = (item: WorkoutExerciseDetail) =>
     item.previous.length === 0
@@ -220,11 +230,8 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
           <div className="flex flex-wrap gap-2">
             <Button
               onClick={() => {
-                leaveAfter(
-                  confirm === "discard"
-                    ? discard.mutateAsync(undefined)
-                    : finish.mutateAsync(undefined),
-                );
+                if (confirm === "discard") leaveAfter(discard.mutateAsync(undefined));
+                else finishAndShow();
               }}
             >
               {confirm === "finish" ? t("workout.finish") : t("workout.discard")}
@@ -244,7 +251,7 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
           <Button
             onClick={() => {
               if (undone > 0) setConfirm("finish");
-              else leaveAfter(finish.mutateAsync(undefined));
+              else finishAndShow();
             }}
           >
             {t("workout.finish")}
