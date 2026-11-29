@@ -2,7 +2,16 @@
   "extends": "@repo/typescript-config/vite-app.json",
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
-    "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"]
+    "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"],
+    "allowImportingTsExtensions": true
   },
-  "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "api",
+    "scripts",
+    "vite.config.ts",
+    "vite-sync-server.ts",
+    "playwright.config.ts"
+  ]
 }
