@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
+import { localSyncServer } from "./vite-sync-server.ts";
+
 const pgliteStub = fileURLToPath(new URL("./src/db/pglite-stub.ts", import.meta.url));
 
 /** Keeps the PGlite runtime out of the main bundle (see src/db/pglite-stub.ts). */
@@ -20,7 +22,7 @@ function stubPgliteForDrizzle(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [stubPgliteForDrizzle(), react(), tailwindcss()],
+  plugins: [stubPgliteForDrizzle(), react(), tailwindcss(), localSyncServer()],
   // PGlite ships its own WebAssembly and data bundle; pre-bundling breaks the asset URLs.
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },
   worker: { format: "es" },

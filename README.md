@@ -27,6 +27,7 @@ Everything is stored on the device first, so the app keeps working on a weak gym
 .
 ├── apps/
 │   └── web/                    # @fit/web: Vite + React app (TanStack Router, Sen UI, PGlite worker)
+│       └── api/                # sync API as Vercel Functions
 ├── packages/
 │   ├── core/                   # @fit/core: units, load steps, 1RM, volume (no dependencies)
 │   ├── db/                     # @fit/db: Drizzle schema, migrations, exercise library on PGlite
@@ -74,6 +75,10 @@ pnpm install          # also installs the commit-msg hook
 
 Browser tests use Playwright's Chromium. To use an installed Chrome instead, set `CHROME_PATH`, for
 example `CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" pnpm e2e`.
+
+`pnpm dev` and `pnpm --filter @fit/web preview` also serve the sync API from memory, with the same
+handlers as production on an in-memory database; the signup code is `local` unless `SIGNUP_CODE`
+is set. Its data is gone when the server stops.
 
 Data stays in the browser's IndexedDB (`idb://fit`) on port 3800; clearing site data for
 `localhost:3800` starts from an empty library again.
