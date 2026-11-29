@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="A local-first strength training log." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>fit</title>
+    <script>
+      // Apply the saved theme and language before the first paint, so a dark page never flashes
+      // light. Mirrors src/lib/preferences.ts.
+      try {
+        const saved = JSON.parse(localStorage.getItem("fit:prefs") ?? "{}");
+        const dark =
+          saved.theme === "dark" ||
+          (saved.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#18181b" : "#ffffff";
+        if (saved.locale === "vi" || saved.locale === "en") {
+          document.documentElement.lang = saved.locale;
+        }
+      } catch {
+        // Storage can be unavailable; the stylesheet then follows the system theme.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

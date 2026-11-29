@@ -1,0 +1,47 @@
+import { fileURLToPath } from "node:url";
+
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
+
+const pgliteStub = fileURLToPath(new URL("./src/db/pglite-stub.ts", import.meta.url));
+
+/** Keeps the PGlite runtime out of the main bundle (see src/db/pglite-stub.ts). */
+function stubPgliteForDrizzle(): Plugin {
+  return {
+    name: "fit:stub-pglite-for-drizzle",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (source === "@electric-sql/pglite" && importer?.includes("drizzle-orm")) return pgliteStub;
+      return null;
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [stubPgliteForDrizzle(), react(), tailwindcss()],
+  // PGlite ships its own WebAssembly and data bundle; pre-bundling breaks the asset URLs.
+  optimizeDeps: { exclude: ["@electric-sql/pglite"] },
+  worker: { format: "es" },
+  build: { target: "es2022" },
+  server: { port: 3800, strictPort: true },
+  preview: { port: 3801, strictPort: true },
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["src/test-setup.ts"],
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      // Entry points and browser-only wiring (worker, IndexedDB) are covered by the browser tests.
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test-setup.ts",
+        "src/main.tsx",
+        "src/db/**",
+        "src/vite-env.d.ts",
+      ],
+      thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
+    },
+  },
+});
