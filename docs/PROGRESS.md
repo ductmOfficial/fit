@@ -13,7 +13,7 @@ Scope and behaviour are in [SPEC.md](SPEC.md); working rules in [CONVENTIONS.md]
 | 1   | Tailor the monorepo: drop the sample package and database | `chore/tailor-template` | ✅     |
 | 2   | `@fit/core` units, 1RM and volume; ADR 0001               | `feat/core`             | ✅     |
 | 3   | `@fit/db` schema, migrations, exercise seed; ADR 0002–3   | `feat/db`               | ✅     |
-| 4   | App shell: router, locales, themes, Sen UI, library page  | `feat/web-shell`        | ⬜     |
+| 4   | App shell: router, locales, themes, Sen UI, library page  | `feat/web-shell`        | ✅     |
 | 5   | Browser CI job: Playwright and axe                        | `ci/browser`            | ⬜     |
 
 ## P1 · Logging
@@ -34,11 +34,15 @@ Scope and behaviour are in [SPEC.md](SPEC.md); working rules in [CONVENTIONS.md]
 
 ## Decisions
 
-| Decision                                  | Reason                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------- |
-| No local PostgreSQL container             | The app stores data in PGlite on the device; tests run PGlite in Node     |
-| Sync with a recovery code, passkeys later | Smallest secure design for one user; a passkey can wrap the same data key |
+| Decision                                           | Reason                                                                                 |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| No local PostgreSQL container                      | The app stores data in PGlite on the device; tests run PGlite in Node                  |
+| Sync with a recovery code, passkeys later          | Smallest secure design for one user; a passkey can wrap the same data key              |
+| Small typed message map instead of an i18n library | Two languages and a few dozen strings; TypeScript checks that Vietnamese has every key |
+| Settings page loads on demand                      | Its list-box code kept the main bundle above 500 kB; it is opened rarely               |
 
 ## Issues
 
-None yet.
+| Date       | Issue                                                               | Fix                                                       |
+| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------- |
+| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries |

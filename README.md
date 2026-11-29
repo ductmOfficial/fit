@@ -15,6 +15,8 @@ Everything is stored on the device first, so the app keeps working on a weak gym
 | Monorepo    | [pnpm](https://pnpm.io) workspaces, [Turborepo](https://turborepo.com) |
 | Language    | TypeScript 6 (strict), Node.js 24 LTS                                  |
 | Lint/format | ESLint 10 (flat config, type-aware `typescript-eslint`), Prettier 3    |
+| App         | Vite 8, React 19, TanStack Router and Query, Sen UI, Tailwind CSS 4    |
+| Data        | PGlite (Postgres in WebAssembly) in a Web Worker, Drizzle ORM          |
 | Testing     | Vitest 5, fast-check, Testing Library, v8 coverage                     |
 | CI          | GitHub Actions, protected `main` branch (ruleset), Dependabot          |
 | Conventions | Conventional Commits (commitlint + husky), PR template, issue forms    |
@@ -23,7 +25,8 @@ Everything is stored on the device first, so the app keeps working on a weak gym
 
 ```
 .
-├── apps/                       # applications
+├── apps/
+│   └── web/                    # @fit/web: Vite + React app (TanStack Router, Sen UI, PGlite worker)
 ├── packages/
 │   ├── core/                   # @fit/core: units, load steps, 1RM, volume (no dependencies)
 │   ├── db/                     # @fit/db: Drizzle schema, migrations, exercise library on PGlite
@@ -59,12 +62,16 @@ pnpm install          # also installs the commit-msg hook
 
 | Command                  | What it does                   |
 | ------------------------ | ------------------------------ |
+| `pnpm dev`               | App on http://localhost:3800   |
 | `pnpm build`             | Builds every package and app   |
 | `pnpm lint`              | ESLint, no warnings allowed    |
 | `pnpm typecheck`         | TypeScript without emitting    |
 | `pnpm test`              | Unit and component tests       |
 | `pnpm test:coverage`     | Tests with coverage thresholds |
 | `pnpm format` / `:check` | Prettier write / check         |
+
+Data stays in the browser's IndexedDB (`idb://fit`) on port 3800; clearing site data for
+`localhost:3800` starts from an empty library again.
 
 On machines with little memory, add `--concurrency=2` to Turborepo commands, for example
 `pnpm turbo run build --concurrency=2`.
