@@ -36,7 +36,8 @@ lose a workout logged offline on one device while a template is edited on the ot
   - an auth token sent as `Authorization: Bearer`; the server stores only its SHA-256.
 - 128 bits of entropy make a slow key derivation unnecessary.
 - A passkey can be added later: it wraps the same data key, and nothing else changes.
-- Each device keeps the data key next to the data it already stores in plain form.
+- Each device keeps the data key and the recovery code next to the data it already stores in plain
+  form, so the code can be shown again to add a device.
 
 ### Server
 

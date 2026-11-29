@@ -2,7 +2,10 @@ import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { getDb } from "./db/client";
+import { invalidateData } from "./db/queries";
 import { translate } from "./i18n/translate";
+import { startSync } from "./lib/sync";
 import { applyTheme, usePreferences } from "./lib/preferences";
 import type { createAppRouter } from "./routes";
 
@@ -31,6 +34,9 @@ export function App({ router, queryClient }: AppProps) {
   useEffect(() => {
     applyTheme(theme, systemDark);
   }, [theme, systemDark]);
+
+  // Sync with other devices while the app is open (it does nothing until sync is turned on).
+  useEffect(() => startSync(getDb, () => void invalidateData(queryClient)), [queryClient]);
 
   useEffect(() => {
     document.documentElement.lang = locale;

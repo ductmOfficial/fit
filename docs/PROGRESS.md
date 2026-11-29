@@ -50,7 +50,7 @@ phone, axe on every page in light and dark).
 | 1   | `@fit/sync`: clocks, merge rule, keys, sealed batches; ADR 0004 | `feat/sync-core`    | ✅     |
 | 2   | Change capture: outbox triggers, export and apply aggregates    | `feat/sync-capture` | ✅     |
 | 3   | Sync server handlers on a SQL interface                         | `feat/sync-server`  | ✅     |
-| 4   | Sync in the app: turn on, join, push and pull, status           | `feat/sync-client`  | ⬜     |
+| 4   | Sync in the app: turn on, join, push and pull, status           | `feat/sync-client`  | ✅     |
 
 ## P4 · PWA and polish
 
@@ -74,6 +74,7 @@ phone, axe on every page in light and dark).
 | Backup keeps tombstones and restores in one transaction | A restored database is the same database; any rejected row leaves the current data untouched |
 | Built-in exercises are seeded without capture | They are the same everywhere; seeding on a new device must not overwrite another device's archive |
 | An unpushed local change beats an incoming one | It gets a later clock when pushed, so every device still ends with the same version |
+| The recovery code is kept on each device | It can be shown again to add a device; it is as secret as the data key and the data already stored there |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 
 ## Issues

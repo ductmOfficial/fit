@@ -13,6 +13,7 @@ import {
 } from "@fit/db";
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { syncSoon } from "../lib/sync";
 import { getDb } from "./client";
 
 export const queryClient = new QueryClient({
@@ -37,6 +38,12 @@ channel?.addEventListener("message", (event: MessageEvent<unknown>) => {
 export async function invalidateData(client: QueryClient = queryClient): Promise<void> {
   channel?.postMessage("invalidate");
   await client.invalidateQueries({ queryKey: [DATA_KEY] });
+}
+
+/** After a local write: refresh, and push the change to other devices soon. */
+async function afterWrite(client: QueryClient): Promise<void> {
+  syncSoon();
+  await invalidateData(client);
 }
 
 export function useExercises(includeArchived = false) {
@@ -125,7 +132,7 @@ export function useDbMutation<TInput, TResult = void>(
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (input: TInput) => run(await getDb(), input),
-    onSuccess: () => invalidateData(client),
+    onSuccess: () => afterWrite(client),
     ...(scope && { scope: { id: scope } }),
   });
 }
