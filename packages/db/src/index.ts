@@ -4,3 +4,4 @@ export * from "./exercises";
 export * from "./migrate";
 export * from "./schema";
 export * from "./seed";
+export * from "./templates";
