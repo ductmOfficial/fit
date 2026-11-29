@@ -7,6 +7,7 @@ import { getDb } from "../db/client";
 import { invalidateData } from "../db/queries";
 import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
+import { isDemo } from "../lib/demo";
 import { formatClockTime, formatDate } from "../lib/format";
 import { usePreferences } from "../lib/preferences";
 import { refreshSyncStatus, runSync, useSyncStatus } from "../lib/sync";
@@ -88,6 +89,17 @@ export function SyncSection() {
   };
 
   const on = status.phase !== "off";
+
+  if (isDemo()) {
+    return (
+      <section aria-labelledby="sync-title" className="flex flex-col gap-3">
+        <h2 id="sync-title" className="text-lg font-semibold">
+          {t("sync.title")}
+        </h2>
+        <p className="text-sen-sm text-sen-fg-muted">{t("demo.noSync")}</p>
+      </section>
+    );
+  }
   const last = status.lastSyncedAt ? new Date(status.lastSyncedAt) : null;
 
   return (

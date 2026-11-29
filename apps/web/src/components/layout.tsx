@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { useT } from "../i18n/translate";
+import { isDemo, leaveDemo } from "../lib/demo";
 import { useUpdateReady } from "../lib/update";
 import type { MessageKey } from "../i18n/messages";
 
@@ -45,6 +46,24 @@ export function Layout() {
           <span className="text-sen-sm text-sen-fg-muted">{t("app.tagline")}</span>
         </Link>
       </header>
+      {isDemo() && (
+        <div
+          role="region"
+          aria-label={t("demo.label")}
+          className="mx-4 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-sen-md border-2 border-sen-accent px-3 py-2"
+        >
+          <span className="text-sen-sm">{t("demo.banner")}</span>
+          <button
+            type="button"
+            onClick={() => {
+              leaveDemo();
+            }}
+            className="min-h-11 rounded-sen-md px-3 font-semibold text-sen-accent-text hover:bg-sen-surface-hover focus-visible:outline-2 focus-visible:outline-sen-focus-ring"
+          >
+            {t("demo.leave")}
+          </button>
+        </div>
+      )}
       {reload && (
         <div
           role="status"

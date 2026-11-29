@@ -9,4 +9,5 @@ vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });

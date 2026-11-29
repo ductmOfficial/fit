@@ -1,6 +1,7 @@
 import { getSyncState, type Db } from "@fit/db";
 import { useSyncExternalStore } from "react";
 
+import { isDemo } from "./demo";
 import { createSyncApi, type SyncApi } from "./sync-api";
 import { syncNow } from "./sync-engine";
 
@@ -106,6 +107,8 @@ export function syncSoon(): void {
  * Returns a function that stops it.
  */
 export function startSync(getDb: () => Promise<Db>, onApplied: () => void, api = createSyncApi()) {
+  // The demo's data is made up and lives in memory; it never syncs.
+  if (isDemo()) return () => undefined;
   scheduler = { getDb, api, onApplied };
   void refreshSyncStatus().then(() => runSync());
   const onVisible = () => {
