@@ -1,7 +1,16 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { displayMass, fromGrams, roundToStep, stepLoad, toGrams, type MassUnit } from "./units.js";
+import {
+  GRAMS_PER_KILOGRAM,
+  GRAMS_PER_POUND,
+  displayMass,
+  fromGrams,
+  roundToStep,
+  stepLoad,
+  toGrams,
+  type MassUnit,
+} from "./units.js";
 
 const unit = fc.constantFrom<MassUnit>("kg", "lb");
 /** Loads a person types: up to 1000 in the display unit, one decimal place. */
@@ -31,15 +40,27 @@ describe("toGrams / fromGrams", () => {
     );
   });
 
-  it("drifts by at most 0.1 when shown in the other unit and stored again", () => {
+  it("drifts by at most half a display step plus half a gram when shown and stored again", () => {
+    // Showing rounds to 0.1 (at most 0.05 off); storing what was shown rounds to a whole gram
+    // (at most 0.5 g off, about 0.0011 lb). Every gram value up to 500 kg stays within this.
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 500_000 }), unit, (grams, u) => {
+        const halfGram = 0.5 / (u === "kg" ? GRAMS_PER_KILOGRAM : GRAMS_PER_POUND);
         const shown = displayMass(grams, u);
-        expect(Math.abs(fromGrams(toGrams(shown, u), u) - fromGrams(grams, u))).toBeLessThanOrEqual(
-          0.05 + 1e-9,
-        );
+        const drift = Math.abs(fromGrams(toGrams(shown, u), u) - fromGrams(grams, u));
+        expect(drift).toBeLessThanOrEqual(0.05 + halfGram + 1e-9);
       }),
     );
+  });
+
+  it("keeps the worst pound case within the bound", () => {
+    // The largest drift up to 500 kg (found by scanning every gram): 464 592 g shows as
+    // 1024.3 lb, which is stored as 464 615 g, 0.0507 lb away.
+    expect(displayMass(464_592, "lb")).toBe(1024.3);
+    expect(toGrams(1024.3, "lb")).toBe(464_615);
+    const drift = fromGrams(464_615, "lb") - fromGrams(464_592, "lb");
+    expect(drift).toBeGreaterThan(0.05);
+    expect(drift).toBeLessThanOrEqual(0.05 + 0.5 / GRAMS_PER_POUND);
   });
 });
 
