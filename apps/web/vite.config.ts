@@ -31,6 +31,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test-setup.ts"],
+    // Component tests boot a PGlite database each; leave room when the machine is busy.
+    testTimeout: 20_000,
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       // Entry points and browser-only wiring (worker, IndexedDB) are covered by the browser tests.
