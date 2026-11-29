@@ -105,7 +105,7 @@ describe("history", () => {
     const rows = within(bench)
       .getAllByRole("listitem")
       .map((li) => li.textContent);
-    expect(rows).toEqual(["60 kg × 10warm-up", "102.5 kg × 3RPE 8.5"]);
+    expect(rows).toEqual(["60 kg × 10warm-up", "102.5 kg × 3RPE 8.5🏆 New record"]);
 
     await user.click(screen.getByRole("button", { name: "Delete workout" }));
     expect(screen.getByText(/Its sets leave your history/)).toBeVisible();

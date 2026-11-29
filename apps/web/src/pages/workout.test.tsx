@@ -258,3 +258,22 @@ describe("unit settings", () => {
     expect(await getSettings(db)).toEqual({ unit: "lb", loadStep: { kg: 2.5, lb: 2.5 } });
   });
 });
+
+describe("records", () => {
+  it("shows a trophy on a done set that beats earlier sessions", async () => {
+    await benchHistory();
+    await startWorkout(db, { templateId: await pushTemplate() });
+    const user = userEvent.setup();
+    await renderAt("/workout");
+    const set1 = await screen.findByRole("listitem", { name: "Set 1" });
+    const set2 = screen.getByRole("listitem", { name: "Set 2" });
+    await user.click(within(set1).getByRole("button", { name: "Set 1 done" }));
+    await within(set1).findByRole("button", { name: "Set 1 done", pressed: true });
+    expect(within(set1).queryByRole("img", { name: "New record" })).toBeNull();
+
+    await user.click(within(set2).getByRole("button", { name: "More load, set 2" }));
+    await within(set2).findByRole("button", { name: /Load 102.5 kg/ });
+    await user.click(within(set2).getByRole("button", { name: "Set 2 done" }));
+    expect(await within(set2).findByRole("img", { name: "New record" })).toBeVisible();
+  });
+});

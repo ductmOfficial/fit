@@ -181,6 +181,7 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
                     set={set}
                     number={number}
                     unit={unit}
+                    recordsBefore={item.recordsBefore}
                     onStep={(field, direction) => {
                       stepSet.mutate({ setId: set.id, field, direction });
                     }}

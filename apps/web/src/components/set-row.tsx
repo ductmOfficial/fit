@@ -1,6 +1,6 @@
-import { displayMass, type MassUnit } from "@fit/core";
+import { displayMass, recordsBeaten, type MassUnit, type Records } from "@fit/core";
 import type { SetEntry } from "@fit/db";
-import { CheckIcon, MinusIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, MinusIcon, PlusIcon, TrophyIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useT } from "../i18n/translate";
@@ -12,6 +12,8 @@ export interface SetRowProps {
   /** 1-based number among sets of the same kind. */
   readonly number: number;
   readonly unit: MassUnit;
+  /** Records from earlier sessions; a done set that beats one shows a trophy. */
+  readonly recordsBefore: Records;
   readonly onStep: (field: "weightG" | "reps", direction: 1 | -1) => void;
   readonly onToggleDone: () => void;
   readonly onEdit: () => void;
@@ -21,12 +23,21 @@ export interface SetRowProps {
  * One set: load and reps with − and + buttons, and a done button. A set prefilled with last
  * session's numbers is logged with a single tap on done; tapping a number opens the full editor.
  */
-export function SetRow({ set, number, unit, onStep, onToggleDone, onEdit }: SetRowProps) {
+export function SetRow({
+  set,
+  number,
+  unit,
+  recordsBefore,
+  onStep,
+  onToggleDone,
+  onEdit,
+}: SetRowProps) {
   const t = useT();
   const { locale } = usePreferences();
   const done = set.doneAt !== null;
   const warmup = set.kind === "warmup";
   const load = formatLoad(set.weightG, unit, locale);
+  const record = done && recordsBeaten(set, recordsBefore).length > 0;
   return (
     <li
       aria-label={warmup ? t("set.warmupLabel", { number }) : t("set.label", { number })}
@@ -34,9 +45,20 @@ export function SetRow({ set, number, unit, onStep, onToggleDone, onEdit }: SetR
         done ? "bg-sen-surface" : ""
       }`}
     >
-      <span aria-hidden="true" className="text-center text-sen-sm font-semibold text-sen-fg-muted">
-        {warmup ? t("set.warmupShort") : number}
-      </span>
+      {record ? (
+        <TrophyIcon
+          role="img"
+          aria-label={t("set.record")}
+          className="mx-auto size-5 text-sen-accent-text"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="text-center text-sen-sm font-semibold text-sen-fg-muted"
+        >
+          {warmup ? t("set.warmupShort") : number}
+        </span>
+      )}
       <Stepper
         less={t("set.lessLoad", { number })}
         more={t("set.moreLoad", { number })}

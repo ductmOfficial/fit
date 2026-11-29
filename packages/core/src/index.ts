@@ -14,3 +14,11 @@ export {
 export { setVolume, totalVolume, type SetKind, type SetLoad } from "./volume.js";
 export { nextSetValues, prefillSets, type RepTarget, type SetValues } from "./prefill.js";
 export { assertNonNegativeInteger } from "./assert.js";
+export {
+  NO_RECORDS,
+  recordsBeaten,
+  recordsOf,
+  sessionStats,
+  type RecordKind,
+  type Records,
+} from "./records.js";
