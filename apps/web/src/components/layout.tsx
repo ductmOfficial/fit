@@ -1,15 +1,25 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { CalendarCheckIcon, LibraryIcon, SettingsIcon, type LucideIcon } from "lucide-react";
+import {
+  CalendarCheckIcon,
+  HistoryIcon,
+  LibraryIcon,
+  SettingsIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 import { useT } from "../i18n/translate";
 import type { MessageKey } from "../i18n/messages";
 
-const NAV: readonly { to: "/" | "/library" | "/settings"; label: MessageKey; icon: LucideIcon }[] =
-  [
-    { to: "/", label: "nav.today", icon: CalendarCheckIcon },
-    { to: "/library", label: "nav.library", icon: LibraryIcon },
-    { to: "/settings", label: "nav.settings", icon: SettingsIcon },
-  ];
+const NAV: readonly {
+  to: "/" | "/library" | "/history" | "/settings";
+  label: MessageKey;
+  icon: LucideIcon;
+}[] = [
+  { to: "/", label: "nav.today", icon: CalendarCheckIcon },
+  { to: "/library", label: "nav.library", icon: LibraryIcon },
+  { to: "/history", label: "nav.history", icon: HistoryIcon },
+  { to: "/settings", label: "nav.settings", icon: SettingsIcon },
+];
 
 /**
  * App frame. On a phone the navigation sits at the bottom, within reach of the thumb; from the
@@ -38,7 +48,7 @@ export function Layout() {
         aria-label={t("nav.label")}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-sen-border-subtle bg-sen-bg pb-[env(safe-area-inset-bottom)] md:static md:order-first md:border-t-0 md:border-b"
       >
-        <ul className="mx-auto grid max-w-3xl grid-cols-3">
+        <ul className="mx-auto grid max-w-3xl grid-cols-4">
           {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link

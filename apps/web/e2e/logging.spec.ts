@@ -23,7 +23,10 @@ test("logs a set in one tap and a heavier set in at most three", async ({ page }
   await first.getByRole("button", { name: "Set 1 done" }).click();
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("button", { name: "Finish workout" }).first().click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByText("1 working sets · volume 500 kg")).toBeVisible();
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(page.getByRole("link", { name: /1 exercises · 1 sets · 500 kg/ })).toBeVisible();
+  await page.getByRole("link", { name: "Today" }).click();
 
   // The next session starts from those numbers.
   await page.getByRole("button", { name: "Start empty workout" }).click();
