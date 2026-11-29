@@ -11,7 +11,7 @@ Scope and behaviour are in [SPEC.md](SPEC.md); working rules in [CONVENTIONS.md]
 | #   | Step                                                      | Branch                  | Status |
 | --- | --------------------------------------------------------- | ----------------------- | ------ |
 | 1   | Tailor the monorepo: drop the sample package and database | `chore/tailor-template` | ✅     |
-| 2   | `@fit/core` units, 1RM and volume; ADR 0001               | `feat/core`             | ⬜     |
+| 2   | `@fit/core` units, 1RM and volume; ADR 0001               | `feat/core`             | ✅     |
 | 3   | `@fit/db` schema, migrations and exercise seed; ADR 0002  | `feat/db`               | ⬜     |
 | 4   | App shell: router, locales, themes, Sen UI, library page  | `feat/web-shell`        | ⬜     |
 | 5   | Browser CI job: Playwright and axe                        | `ci/browser`            | ⬜     |

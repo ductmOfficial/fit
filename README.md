@@ -25,6 +25,7 @@ Everything is stored on the device first, so the app keeps working on a weak gym
 .
 ├── apps/                       # applications
 ├── packages/
+│   ├── core/                   # @fit/core: units, load steps, 1RM, volume (no dependencies)
 │   ├── eslint-config/          # @repo/eslint-config: `base`, `react`, `next`, `vite` flat configs
 │   ├── prettier-config/        # @repo/prettier-config
 │   └── typescript-config/      # @repo/typescript-config: base, node, react-library, nextjs, vite-app
