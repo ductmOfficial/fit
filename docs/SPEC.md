@@ -63,7 +63,7 @@ Measurements are integers in the smallest unit: load in grams, distance in metre
 
 ### Local database (PGlite)
 
-Every synced table has a text `id` (a random UUID created on the device; built-in exercises use fixed ids), `updated_at` and `deleted_at` (tombstone).
+Every synced table has a text `id`: a random UUID created on the device, or a fixed id where two devices create the same row (built-in exercises, body metrics per day, settings). Aggregate roots also carry `updated_at` and `deleted_at` (tombstone); child rows travel with their root ([ADR 0003](adr/0003-sync-ready-keys.md)).
 
 | Table               | Main columns                                                                                                                                                        | Sync aggregate         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
