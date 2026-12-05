@@ -75,12 +75,25 @@ describe("backup", () => {
       expect.objectContaining({ reason: "not-a-backup" }) as BackupError,
     );
     expect(() => parseBackup({ app: "other" })).toThrow(BackupError);
-    expect(() => parseBackup({ app: "fit", version: 2 })).toThrow(
+    expect(() => parseBackup({ app: "fit", version: 99 })).toThrow(
       expect.objectContaining({ reason: "unknown-version" }) as BackupError,
     );
     expect(() => parseBackup({ app: "fit", version: 1, exportedAt: "x", data: {} })).toThrow(
       expect.objectContaining({ reason: "invalid-data" }) as BackupError,
     );
+  });
+
+  it("reads a version 1 file, which has no body metric tables", async () => {
+    await fillWithData();
+    const current = await exportBackup(db, new Date("2026-11-29T10:00:00Z"));
+    const { bodyScan, bodyScanSegment, bloodPressure, ...oldTables } = current.data;
+    expect([bodyScan, bodyScanSegment, bloodPressure]).toEqual([[], [], []]);
+    const parsed = parseBackup({ ...current, version: 1, data: oldTables });
+    expect(parsed.version).toBe(BACKUP_VERSION);
+    expect(parsed.data.bodyScan).toEqual([]);
+    const target = await openDb(new PGlite());
+    await restoreBackup(target, parsed);
+    expect(await exportBackup(target, new Date("2026-11-29T10:00:00Z"))).toEqual(current);
   });
 
   it("changes nothing when a row is rejected", async () => {

@@ -64,6 +64,17 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 (root `apps/web`, Node.js 24.x) and, for sync, a Postgres database with `DATABASE_URL` and
 `SIGNUP_CODE` set (README, Deployment). Lighthouse has not been run against a deployment yet.
 
+## P5 · Body metrics
+
+| #   | Step                                              | Branch                       | Status |
+| --- | ------------------------------------------------- | ---------------------------- | ------ |
+| 1   | Tables, capture, sync and backup for body metrics | `feat/body-schema`           | ✅     |
+| 2   | Body composition reports                          | `feat/body-scans`            | ⬜     |
+| 3   | Blood pressure log                                | `feat/blood-pressure`        | ⬜     |
+| 4   | Tape measurements                                 | `feat/tape-measurements`     | ⬜     |
+| 5   | Training by body region                           | `feat/region-training`       | ⬜     |
+| 6   | Measurement reminders                             | `feat/measurement-reminders` | ⬜     |
+
 ## Decisions
 
 | Decision                                           | Reason                                                                                 |

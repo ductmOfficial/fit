@@ -29,6 +29,20 @@
       "when": 1795940653833,
       "tag": "0003_sync_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796455221562,
+      "tag": "0004_body_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796455222108,
+      "tag": "0005_body_capture",
+      "breakpoints": true
     }
   ]
 }
