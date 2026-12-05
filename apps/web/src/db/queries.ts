@@ -8,6 +8,7 @@ import {
   getWorkout,
   listBodyWeights,
   listExercises,
+  listReadings,
   listScans,
   listWorkoutSummaries,
   listTemplates,
@@ -114,6 +115,13 @@ export function useScan(id: string) {
   return useQuery({
     queryKey: [DATA_KEY, "scan", id],
     queryFn: async () => (await getScan(await getDb(), id)) ?? null,
+  });
+}
+
+export function useReadings() {
+  return useQuery({
+    queryKey: [DATA_KEY, "blood-pressure"],
+    queryFn: async () => listReadings(await getDb()),
   });
 }
 

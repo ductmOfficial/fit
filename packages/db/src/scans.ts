@@ -1,9 +1,11 @@
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 
+import { validateReading } from "./blood-pressure";
 import { bodyMetricId, saveBodyWeight } from "./body";
 import { newId, type DbOrTx } from "./client";
 import { InvalidInputError } from "./exercises";
 import {
+  bloodPressure,
   bodyMetric,
   bodyScan,
   bodyScanSegment,
@@ -27,7 +29,15 @@ export interface Scan extends BodyScan {
   readonly segments: readonly BodyScanSegment[];
 }
 
+export interface StationReading {
+  readonly systolic: number;
+  readonly diastolic: number;
+  readonly pulse: number | null;
+}
+
 export interface SaveScanOptions {
+  /** Blood pressure taken by the station at the same visit, saved as a reading tied to it. */
+  readonly stationReading?: StationReading;
   /**
    * The report's calendar day (`YYYY-MM-DD`, in the user's time zone). When given, the report's
    * weight becomes that day's body weight unless the day already has one.
@@ -91,10 +101,22 @@ export async function createScan(
   options: SaveScanOptions = {},
 ): Promise<string> {
   validateScan(input, segments);
+  if (options.stationReading) validateReading(options.stationReading);
   const id = newId();
   await db.transaction(async (tx) => {
     await tx.insert(bodyScan).values({ id, ...input });
     await insertSegments(tx, id, segments);
+    if (options.stationReading) {
+      await tx.insert(bloodPressure).values({
+        id: newId(),
+        measuredAt: input.measuredAt,
+        ...options.stationReading,
+        location: "station",
+        device: input.device,
+        minutesSinceCaffeine: input.minutesSinceCaffeine,
+        scanId: id,
+      });
+    }
     if (options.dailyWeightDay) await saveDailyWeight(tx, options.dailyWeightDay, input.weightG);
   });
   return id;

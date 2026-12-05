@@ -31,3 +31,9 @@ export {
   type ScanLike,
   type WeightChange,
 } from "./body.js";
+export {
+  HOME_REFERENCE,
+  averageReadings,
+  type Reading,
+  type ReadingAverage,
+} from "./blood-pressure.js";
