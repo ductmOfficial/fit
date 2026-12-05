@@ -309,3 +309,35 @@ describe("hasOwnData", () => {
     expect(await hasOwnData(laptop)).toBe(true);
   });
 });
+
+describe("joining in bulk", () => {
+  it("keeps the latest version of each aggregate and their clocks", async () => {
+    await saveBodyWeight(phone, "2026-11-29", 72_400);
+    const snapshot = await snapshotChanges(phone, 1_000);
+    const weight = snapshot.find((c) => c.type === "body");
+    if (!weight) throw new Error("no weight");
+    const newer: Change = {
+      ...weight,
+      hlc: "999999999999999-000000-zzz",
+      payload: { ...(weight.payload as object), value: 71_000 },
+    };
+    const older: Change = { ...weight, hlc: "000000000000001-000000-zzz", payload: null };
+    await replaceWithSnapshot(
+      laptop,
+      [...snapshot, newer, older, { type: "x", id: "y", hlc: "1", payload: 1 }],
+      2_000,
+    );
+    expect((await data(laptop)).bodyMetric.map((r) => r.value)).toEqual([71_000]);
+    // The stored clock is the newest, so the older version still loses afterwards.
+    expect(await applyChanges(laptop, [older], 3_000)).toBe(0);
+  });
+
+  it("loads many aggregates of one table together", async () => {
+    for (let i = 0; i < 30; i++) {
+      await saveBodyWeight(phone, `2026-10-${String(i + 1).padStart(2, "0")}`, 72_000 + i);
+    }
+    const snapshot = await snapshotChanges(phone, 1_000);
+    await replaceWithSnapshot(laptop, snapshot, 2_000);
+    expect((await data(laptop)).bodyMetric).toHaveLength(30);
+  });
+});
