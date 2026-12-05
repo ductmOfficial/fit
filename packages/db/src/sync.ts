@@ -429,15 +429,40 @@ export async function snapshotChanges(db: Db, nowMs = Date.now()): Promise<Chang
   });
 }
 
+/** Inserts rows in chunks, staying well under Postgres's limit on query parameters. */
+async function insertAll(db: DbOrTx, table: Parameters<DbOrTx["insert"]>[0], rows: Json[]) {
+  for (let i = 0; i < rows.length; i += 200) {
+    await db.insert(table).values(rows.slice(i, i + 200));
+  }
+}
+
 /**
  * Replaces this device's data with a snapshot from the server and the changes after it, for a
- * device joining sync. Two datasets are never merged.
+ * device joining sync. Two datasets are never merged. Everything is written in a few bulk inserts
+ * in one transaction: applying aggregates one by one took several statements each, every one of
+ * them written through to IndexedDB, and a join took tens of seconds on a slow device.
  */
 export async function replaceWithSnapshot(
   db: Db,
   changes: readonly Change[],
   nowMs = Date.now(),
 ): Promise<void> {
+  // The latest version of each aggregate wins, as it would one change at a time.
+  const latest = new Map<string, Change>();
+  for (const change of changes) {
+    if (order(change.type) < 0) continue;
+    const key = `${change.type}:${change.id}`;
+    const current = latest.get(key);
+    if (!current || change.hlc > current.hlc) latest.set(key, change);
+  }
+  const present = [...latest.values()].filter((c) => c.payload !== null);
+  const of = (type: AggregateType) => present.filter((c) => c.type === type);
+  const rows = (type: AggregateType) => of(type).map((c) => rowFromJson(c.payload as Json));
+  const nested = (type: AggregateType, key: string) =>
+    of(type).flatMap((c) => ((c.payload as Record<string, Json[]>)[key] ?? []).map(rowFromJson));
+  const root = (type: AggregateType, key: string) =>
+    of(type).map((c) => rowFromJson((c.payload as Record<string, Json>)[key] ?? {}));
+
   await db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('fit.applying', 'on', true)`);
     for (const table of [setEntry, workoutExercise, workout, templateExercise, workoutTemplate]) {
@@ -451,8 +476,44 @@ export async function replaceWithSnapshot(
     await tx.delete(exercise);
     await tx.delete(syncClock);
     await tx.delete(syncOutbox);
+
+    await insertAll(tx, setting, rows("setting"));
+    await insertAll(tx, exercise, rows("exercise"));
+    await insertAll(tx, bodyMetric, rows("body"));
+    const scans = root("scan", "scan");
+    const scanIds = new Set(scans.map((r) => r.id));
+    await insertAll(tx, bodyScan, scans);
+    await insertAll(tx, bodyScanSegment, nested("scan", "segments"));
+    // A reading or a workout may name a report or template that no longer exists.
+    await insertAll(
+      tx,
+      bloodPressure,
+      rows("bp").map((r) => (r.scanId && !scanIds.has(r.scanId) ? { ...r, scanId: null } : r)),
+    );
+    const templates = root("template", "template");
+    const templateIds = new Set(templates.map((r) => r.id));
+    await insertAll(tx, workoutTemplate, templates);
+    await insertAll(tx, templateExercise, nested("template", "items"));
+    await insertAll(
+      tx,
+      workout,
+      root("workout", "workout").map((r) =>
+        r.templateId && !templateIds.has(r.templateId) ? { ...r, templateId: null } : r,
+      ),
+    );
+    await insertAll(tx, workoutExercise, nested("workout", "exercises"));
+    await insertAll(tx, setEntry, nested("workout", "sets"));
+
+    // Deleted aggregates keep their clock too, so an older version arriving later still loses.
+    await insertAll(
+      tx,
+      syncClock,
+      [...latest.values()].map((c) => ({ aggregateType: c.type, aggregateId: c.id, hlc: c.hlc })),
+    );
+    let clock = await lastClock(tx);
+    for (const change of latest.values()) clock = receive(clock, decodeHlc(change.hlc), nowMs);
+    await setSyncState(tx, "clock", encodeHlc(clock));
   });
-  await applyChanges(db, changes, nowMs);
 }
 
 /**
