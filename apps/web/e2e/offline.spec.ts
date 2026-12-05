@@ -16,7 +16,7 @@ test("opens and logs a workout offline after the first visit", async ({ page, co
     .toBe(true);
 
   await context.setOffline(true);
-  await page.goto("/");
+  await page.goto("/today");
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
   await page.getByRole("button", { name: "Start empty workout" }).click();
   await page.getByRole("button", { name: "Add exercise" }).click();

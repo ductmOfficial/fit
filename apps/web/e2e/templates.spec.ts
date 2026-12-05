@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ locale: "en-US" });
 
 test("creates a template that stays after a reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/today");
   await page.getByRole("link", { name: "New template" }).click();
   await page.getByRole("textbox", { name: "Template name" }).fill("Push");
   for (const [query, name] of [

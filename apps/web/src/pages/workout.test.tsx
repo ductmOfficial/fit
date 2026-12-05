@@ -63,7 +63,7 @@ describe("starting from Today", () => {
     await benchHistory();
     await pushTemplate();
     const user = userEvent.setup();
-    const router = await renderAt("/");
+    const router = await renderAt("/today");
     await user.click(await screen.findByRole("button", { name: "Start Push" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Push" })).toBeVisible();
     expect(router.state.location.pathname).toBe("/workout");
@@ -82,10 +82,10 @@ describe("starting from Today", () => {
 
   it("starts an empty workout and shows it as in progress on Today", async () => {
     const user = userEvent.setup();
-    await renderAt("/");
+    await renderAt("/today");
     await user.click(await screen.findByRole("button", { name: "Start empty workout" }));
     expect(await screen.findByText("Add the first exercise.")).toBeVisible();
-    await user.click(screen.getByRole("link", { name: "Today" }));
+    await user.click(screen.getByRole("link", { name: "Train" }));
     expect(await screen.findByText("Workout in progress")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Start empty workout" })).toBeNull();
     await user.click(screen.getByRole("link", { name: "Resume workout" }));

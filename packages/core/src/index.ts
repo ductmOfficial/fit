@@ -57,3 +57,13 @@ export {
   type DueStatus,
   type Measurement,
 } from "./reminders.js";
+export {
+  goalProgress,
+  trackDomain,
+  weeklyPace,
+  weeksToTarget,
+  type GoalKind,
+  type GoalProgress,
+  type ProgressScan,
+  type WeeklyPace,
+} from "./progress.js";

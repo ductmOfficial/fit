@@ -31,10 +31,10 @@ describe("translate", () => {
   it("follows the current language in components", () => {
     reloadPreferences();
     const { result } = renderHook(() => useT());
-    expect(result.current("nav.today")).toBe("Today");
+    expect(result.current("nav.today")).toBe("Train");
     act(() => {
       setPreferences({ locale: "vi" });
     });
-    expect(result.current("nav.today")).toBe("Hôm nay");
+    expect(result.current("nav.today")).toBe("Tập");
   });
 });

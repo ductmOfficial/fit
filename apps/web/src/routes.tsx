@@ -8,10 +8,11 @@ import {
 
 import { Layout } from "./components/layout";
 import { NotFoundPage } from "./pages/not-found";
-import { TodayPage } from "./pages/today";
+import { MetricsPage } from "./pages/metrics";
 
-// Only Today loads with the app; the other pages, and the dialog and list-box code they carry,
-// load on demand.
+// Only the metrics page loads with the app; the other pages, and the dialog and list-box code
+// they carry, load on demand.
+const TodayPage = lazyRouteComponent(() => import("./pages/today"), "TodayPage");
 const LibraryPage = lazyRouteComponent(() => import("./pages/library"), "LibraryPage");
 const WorkoutPage = lazyRouteComponent(() => import("./pages/workout"), "WorkoutPage");
 const HistoryPage = lazyRouteComponent(() => import("./pages/history"), "HistoryPage");
@@ -50,9 +51,14 @@ const rootRoute = createRootRoute({ component: Layout, notFoundComponent: NotFou
 
 // Each route is its own constant: a route written inline in `addChildren([...])` loses its types,
 // and every route id then reads as `any`.
-const todayRoute = createRoute({
+const metricsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  component: MetricsPage,
+});
+const todayRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/today",
   component: TodayPage,
 });
 const libraryRoute = createRoute({
@@ -137,6 +143,7 @@ const templateRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
+  metricsRoute,
   todayRoute,
   libraryRoute,
   exerciseRoute,

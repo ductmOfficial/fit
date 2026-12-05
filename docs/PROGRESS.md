@@ -74,6 +74,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 4   | Tape measurements                                 | `feat/tape-measurements`     | ✅     |
 | 5   | Training by body region                           | `feat/region-training`       | ✅     |
 | 6   | Measurement reminders                             | `feat/measurement-reminders` | ✅     |
+| 7   | Metrics overview as the first page                | `feat/metrics-home`          | ✅     |
 
 ## Decisions
 
@@ -95,6 +96,8 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | An unpushed local change beats an incoming one | It gets a later clock when pushed, so every device still ends with the same version |
 | The recovery code is kept on each device | It can be shown again to add a device; it is as secret as the data key and the data already stored there |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
+| The app opens on the body metrics | Measurements are where the product starts; Train is one tap away and its page loads on demand |
+| Hand-written SVG for the metrics overview too | Sparklines, range tracks and a scatter are a few lines each; the main bundle stays below 500 kB |
 
 ## Issues
 

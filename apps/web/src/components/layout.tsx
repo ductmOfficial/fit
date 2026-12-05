@@ -1,8 +1,8 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
-  CalendarCheckIcon,
-  HistoryIcon,
   ActivityIcon,
+  DumbbellIcon,
+  HistoryIcon,
   LibraryIcon,
   SettingsIcon,
   type LucideIcon,
@@ -14,16 +14,21 @@ import { useUpdateReady } from "../lib/update";
 import type { MessageKey } from "../i18n/messages";
 
 const NAV: readonly {
-  to: "/" | "/library" | "/history" | "/body" | "/settings";
+  to: "/" | "/today" | "/library" | "/history" | "/settings";
   label: MessageKey;
   icon: LucideIcon;
 }[] = [
-  { to: "/", label: "nav.today", icon: CalendarCheckIcon },
-  { to: "/library", label: "nav.library", icon: LibraryIcon },
+  { to: "/", label: "nav.metrics", icon: ActivityIcon },
+  { to: "/today", label: "nav.today", icon: DumbbellIcon },
   { to: "/history", label: "nav.history", icon: HistoryIcon },
-  { to: "/body", label: "nav.body", icon: ActivityIcon },
+  { to: "/library", label: "nav.library", icon: LibraryIcon },
   { to: "/settings", label: "nav.settings", icon: SettingsIcon },
 ];
+
+/** The metrics tab stays marked on the body pages it links to. */
+function isMetricsPath(pathname: string): boolean {
+  return pathname === "/" || pathname.startsWith("/body");
+}
 
 /**
  * App frame. On a phone the navigation sits at the bottom, within reach of the thumb; from the
@@ -32,6 +37,7 @@ const NAV: readonly {
 export function Layout() {
   const t = useT();
   const reload = useUpdateReady();
+  const { pathname } = useLocation();
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
       <a
@@ -92,7 +98,12 @@ export function Layout() {
               <Link
                 to={to}
                 activeOptions={{ exact: to === "/" }}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 text-sen-sm text-sen-fg-muted no-underline hover:bg-sen-surface-hover data-[status=active]:font-semibold data-[status=active]:text-sen-accent-text md:flex-row md:gap-2"
+                aria-current={
+                  (to === "/" ? isMetricsPath(pathname) : pathname.startsWith(to))
+                    ? "page"
+                    : undefined
+                }
+                className="flex min-h-14 flex-col items-center justify-center gap-1 text-sen-sm text-sen-fg-muted no-underline hover:bg-sen-surface-hover aria-[current=page]:font-semibold aria-[current=page]:text-sen-accent-text md:flex-row md:gap-2"
               >
                 <Icon aria-hidden="true" className="size-5" />
                 {t(label)}

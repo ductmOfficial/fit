@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   "/",
+  "/today",
   "/library",
   "/library/builtin:bench-press",
   "/templates/new",

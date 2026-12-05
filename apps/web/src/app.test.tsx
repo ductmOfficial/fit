@@ -15,16 +15,33 @@ beforeEach(async () => {
 });
 
 describe("app shell", () => {
-  it("shows today's page with the main navigation", async () => {
+  it("opens on the body metrics with the main navigation", async () => {
     await renderAt("/");
-    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Body metrics" })).toBeVisible();
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: "Today" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Metrics" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     expect(within(nav).getByRole("link", { name: "Library" })).not.toHaveAttribute("aria-current");
     expect(document.title).toBe("fit · Strength training log");
+  });
+
+  it("keeps Metrics marked on the body pages and Train on today's page", async () => {
+    const user = userEvent.setup();
+    await renderAt("/body/bp");
+    const nav = await screen.findByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("link", { name: "Metrics" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await user.click(within(nav).getByRole("link", { name: "Train" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+    expect(within(nav).getByRole("link", { name: "Train" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(nav).getByRole("link", { name: "Metrics" })).not.toHaveAttribute("aria-current");
   });
 
   it("moves between pages from the navigation", async () => {
@@ -38,7 +55,7 @@ describe("app shell", () => {
   it("shows a not-found page with a way back", async () => {
     await renderAt("/nowhere");
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Back to today" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Back to your metrics" })).toHaveAttribute("href", "/");
   });
 });
 

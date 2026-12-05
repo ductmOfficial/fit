@@ -6,19 +6,40 @@
 @import "@ductmofficial/sen-ui/styles.css";
 @import "@ductmofficial/sen-ui/tailwind.css";
 
-/* Chart line colour per theme, checked against each surface (lightness band, chroma, 3:1). */
+/* Chart colours per theme, checked against each surface (lightness band, chroma, 3:1). Lean and
+   fat bars carry white labels, so both keep 4.5:1 with white in either theme. */
 :root {
   --fit-chart-line: #2563eb;
+  --fit-lean: #2563eb;
+  --fit-fat: #c2410c;
+  --fit-loss: #dc2626;
+  --fit-band: #bbf7d0;
+  --fit-good: #15803d;
+  --fit-warn: #c2410c;
+  --fit-warn-bg: #fef3c7;
+  --fit-warn-text: #92400e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --fit-chart-line: #3b82f6;
+    --fit-band: #14532d;
+    --fit-loss: #f87171;
+    --fit-good: #4ade80;
+    --fit-warn: #fb923c;
+    --fit-warn-bg: #422006;
+    --fit-warn-text: #fcd34d;
   }
 }
 
 [data-theme="dark"] {
   --fit-chart-line: #3b82f6;
+  --fit-band: #14532d;
+  --fit-loss: #f87171;
+  --fit-good: #4ade80;
+  --fit-warn: #fb923c;
+  --fit-warn-bg: #422006;
+  --fit-warn-text: #fcd34d;
 }
 
 @layer base {

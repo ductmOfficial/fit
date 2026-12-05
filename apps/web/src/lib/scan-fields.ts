@@ -1,4 +1,6 @@
 import { fromGrams, toGrams, type MassUnit } from "@fit/core";
+
+import type { Locale } from "./preferences";
 import type { ScanInput } from "@fit/db";
 
 import type { MessageKey } from "../i18n/messages";
@@ -229,4 +231,33 @@ export function scanField(key: ScanField["key"]): ScanField {
   const field = SCAN_FIELDS.find((f) => f.key === key);
   if (!field) throw new Error(`unknown scan field ${key}`);
   return field;
+}
+
+/** A stored value as a number in the reader's locale, without its unit. */
+export function formatFieldNumber(
+  field: ScanField,
+  stored: number,
+  unit: MassUnit,
+  locale: Locale,
+  decimals = field.decimals,
+  /** Keep trailing zeros, so numbers in a column line up. */
+  fixed = decimals === 2,
+): string {
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: decimals,
+    minimumFractionDigits: fixed ? decimals : 0,
+  }).format(toDisplay(field, stored, unit));
+}
+
+/** A stored value as text with its unit, for example "70.5 kg" or "24.1%". */
+export function formatField(
+  field: ScanField,
+  stored: number,
+  unit: MassUnit,
+  locale: Locale,
+  decimals = field.decimals,
+): string {
+  const value = formatFieldNumber(field, stored, unit, locale, decimals);
+  const suffix = unitOf(field, unit);
+  return suffix === "%" ? `${value}%` : suffix ? `${value} ${suffix}` : value;
 }
