@@ -31,7 +31,7 @@ async function pick(user: ReturnType<typeof userEvent.setup>, query: string, nam
 
 describe("templates on the Today page", () => {
   it("invites the user to create one", async () => {
-    await renderAt("/");
+    await renderAt("/today");
     expect(await screen.findByText(/No templates yet/)).toBeVisible();
     expect(screen.getByRole("link", { name: "New template" })).toHaveAttribute(
       "href",
@@ -60,7 +60,7 @@ describe("templates on the Today page", () => {
       ],
     });
     await createTemplate(db, { name: "Empty", items: [] });
-    await renderAt("/");
+    await renderAt("/today");
     const push = (await screen.findByText("Push")).closest("li");
     expect(push).toHaveTextContent("Bench press · Dip");
     expect(screen.getByText("Empty").closest("li")).toHaveTextContent(
@@ -94,7 +94,7 @@ describe("template editor", () => {
 
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("heading", { name: "Today" })).toBeVisible();
-    expect(router.state.location.pathname).toBe("/");
+    expect(router.state.location.pathname).toBe("/today");
 
     const [saved] = await listTemplates(db);
     expect(saved?.items.map((i) => [i.exercise.builtinKey, i.repsMin, i.repsMax, i.restS])).toEqual(

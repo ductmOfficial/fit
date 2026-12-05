@@ -8,6 +8,9 @@ import { listTemplates } from "./templates";
 import { memoryDb } from "./test-utils";
 import { exerciseSessions, getActiveWorkout } from "./workouts";
 import { builtinExerciseId } from "./builtin-exercises";
+import { listReadings } from "./blood-pressure";
+import { listScans } from "./scans";
+import { listTapeDays } from "./tape";
 
 let db: Db;
 
@@ -30,6 +33,25 @@ describe("seedDemo", () => {
     const first = bench[0]?.sets[0]?.weightG ?? 0;
     const last = bench.at(-1)?.sets[0]?.weightG ?? 0;
     expect(last - first).toBe(2500 * (DEMO_WEEKS - 1));
+  });
+
+  it("adds sample reports, blood pressure and tape days", async () => {
+    const now = new Date(2026, 10, 29, 12);
+    await seedDemo(db, now);
+    const scans = await listScans(db);
+    expect(scans).toHaveLength(4);
+    expect(scans.every((s) => s.measuredAt < now && s.segments.length === 5)).toBe(true);
+    expect(scans[0]?.ranges?.pbfX10).toEqual({ low: 100, high: 200 });
+    // Newest first: fat went down between the first and the last report.
+    expect((scans.at(-1)?.fatMassG ?? 0) - (scans[0]?.fatMassG ?? 0)).toBe(2200);
+
+    const readings = await listReadings(db);
+    expect(readings.filter((r) => r.location === "station")).toHaveLength(4);
+    const home = readings.filter((r) => r.location === "home");
+    expect(home.length).toBeGreaterThan(10);
+    expect(home.every((r) => r.measuredAt < now && r.diastolic < r.systolic)).toBe(true);
+
+    expect((await listTapeDays(db)).map((d) => d.values.waist)).toEqual([860, 845, 830]);
   });
 
   it("looks the same every time", async () => {

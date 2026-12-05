@@ -16,10 +16,13 @@ gym network, and offline once installed.
   A rest timer runs after each set and survives a reload or a locked screen.
 - **Progress**: personal records (heaviest load, estimated 1RM, session volume) with a trophy on
   record sets, charts per exercise, and history by week.
+- **Body metrics first**: the app opens on an overview of body composition reports, blood
+  pressure and tape measurements: trends, the device's normal ranges, lean mass by region, goal
+  progress with an estimate, and what is due to measure next. Each block opens its detail page.
 - **Body weight**: one value a day with a trend chart.
 - **Your data**: JSON backup and restore; sync between devices with a recovery code, encrypted
   before it leaves the device; kg or lb; English and Vietnamese; light and dark.
-- **Demo**: open `/?demo` for eight weeks of sample data in memory.
+- **Demo**: open `/?demo` for eight weeks of sample training and body data in memory.
 
 How it is built and why: [docs/SPEC.md](docs/SPEC.md) and the decision records in
 [docs/adr](docs/adr).

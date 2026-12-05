@@ -4,7 +4,7 @@ test.use({ locale: "en-US" });
 
 test("opens the exercise library from the database in the browser", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Body metrics" })).toBeVisible();
   await page
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Library" })
@@ -53,13 +53,13 @@ test("starts in Vietnamese when the browser prefers it", async ({ browser }) => 
   const context = await browser.newContext({ locale: "vi-VN" });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Hôm nay" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Chỉ số cơ thể" })).toBeVisible();
   await context.close();
 });
 
 test("shows a not-found page for unknown paths", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await page.getByRole("link", { name: "Back to today" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to your metrics" }).click();
+  await expect(page.getByRole("heading", { name: "Body metrics" })).toBeVisible();
 });

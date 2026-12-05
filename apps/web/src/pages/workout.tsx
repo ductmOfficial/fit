@@ -43,7 +43,7 @@ export function WorkoutPage() {
       <section className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">{t("workout.title")}</h1>
         <p>{t("workout.none")}</p>
-        <Link to="/" className="text-sen-accent-text underline">
+        <Link to="/today" className="text-sen-accent-text underline">
           {t("notFound.back")}
         </Link>
       </section>
@@ -108,7 +108,7 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
   // callbacks of an unmounted component, so wait for the write and then leave.
   const leaveAfter = (write: Promise<unknown>) => {
     write.then(
-      () => void navigate({ to: "/" }),
+      () => void navigate({ to: "/today" }),
       () => undefined,
     );
   };
@@ -117,7 +117,7 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
     finish.mutateAsync(undefined).then(
       (result) =>
         void (result.discarded
-          ? navigate({ to: "/" })
+          ? navigate({ to: "/today" })
           : navigate({ to: "/history/$workoutId", params: { workoutId: workout.id } })),
       () => undefined,
     );

@@ -17,7 +17,12 @@ test("shows when measurements are due and exports a calendar", async ({ page }) 
 
   // Move inside the app: a reload right after a write can come before it reaches storage.
   const nav = page.getByRole("navigation", { name: "Main" });
-  await nav.getByRole("link", { name: "Body" }).click();
+  await nav.getByRole("link", { name: "Metrics" }).click();
+  await expect(page.getByRole("link", { name: "Tape · Due in 14 days" })).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Body sections" })
+    .getByRole("link", { name: "Weight" })
+    .click();
   await expect(reminders.getByText("Due in 14 days")).toBeVisible();
 
   await nav.getByRole("link", { name: "Settings" }).click();
@@ -26,7 +31,12 @@ test("shows when measurements are due and exports a calendar", async ({ page }) 
   await expect(page.getByRole("button", { name: /Tape measurements every/ })).toContainText(
     "7 days",
   );
-  await nav.getByRole("link", { name: "Body" }).click();
+  await nav.getByRole("link", { name: "Metrics" }).click();
+  await expect(page.getByRole("link", { name: "Tape · Due in 7 days" })).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Body sections" })
+    .getByRole("link", { name: "Weight" })
+    .click();
   await expect(reminders.getByText("Due in 7 days")).toBeVisible();
 
   const download = page.waitForEvent("download");

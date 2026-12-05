@@ -81,7 +81,7 @@ export function EditTemplatePage() {
       <section className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">{t("template.editTitle")}</h1>
         <p role="alert">{t("template.notFound")}</p>
-        <Link to="/" className="text-sen-accent-text underline">
+        <Link to="/today" className="text-sen-accent-text underline">
           {t("notFound.back")}
         </Link>
       </section>
@@ -100,7 +100,7 @@ function TemplateForm({ template }: { readonly template: Template | null }) {
   const [picking, setPicking] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const goHome = () => void navigate({ to: "/" });
+  const goHome = () => void navigate({ to: "/today" });
   const save = useDbMutation(async (db, value: Draft) => {
     const input = {
       name: value.name,

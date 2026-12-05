@@ -12,7 +12,7 @@ async function addExercise(page: Page, query: string, name: string) {
 
 test("logs a set in one tap and a heavier set in at most three", async ({ page }) => {
   // A first session: one set of bench press at 100 kg × 5.
-  await page.goto("/");
+  await page.goto("/today");
   await page.getByRole("button", { name: "Start empty workout" }).click();
   await addExercise(page, "bench", "Bench press");
   const first = page.getByRole("listitem", { name: "Set 1" });
@@ -27,7 +27,7 @@ test("logs a set in one tap and a heavier set in at most three", async ({ page }
   await expect(page.getByText("1 working sets · volume 500 kg")).toBeVisible();
   await page.getByRole("link", { name: "History" }).click();
   await expect(page.getByRole("link", { name: /1 exercises · 1 sets · 500 kg/ })).toBeVisible();
-  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("link", { name: "Train", exact: true }).click();
 
   // The next session starts from those numbers.
   await page.getByRole("button", { name: "Start empty workout" }).click();
@@ -68,7 +68,7 @@ test("logs a set in one tap and a heavier set in at most three", async ({ page }
 });
 
 test("shows progress charts that pass axe in light and dark", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/today");
   for (const kg of ["100", "105"]) {
     await page.getByRole("button", { name: "Start empty workout" }).click();
     await addExercise(page, "bench", "Bench press");
@@ -82,7 +82,7 @@ test("shows progress charts that pass axe in light and dark", async ({ page }) =
     await page.getByRole("button", { name: "Finish workout" }).click();
     await page.getByRole("button", { name: "Finish workout" }).first().click();
     await expect(page.getByText(/1 working sets/)).toBeVisible();
-    await page.getByRole("link", { name: "Today" }).click();
+    await page.getByRole("link", { name: "Train", exact: true }).click();
   }
   await page.goto("/library/builtin:bench-press");
   await expect(page.getByRole("img", { name: /^Estimated 1RM per session/ })).toBeVisible();

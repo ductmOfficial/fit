@@ -16,6 +16,7 @@ Goals:
 
 | Screen          | Answers                                             |
 | --------------- | --------------------------------------------------- |
+| Metrics         | Where is my body heading, and what is due?          |
 | Today           | What am I training today? Is a workout in progress? |
 | Active workout  | What is the next set, and what did I do last time?  |
 | Exercise detail | Am I getting stronger on this lift? What is my PR?  |
@@ -50,12 +51,12 @@ Goals:
 
 ## 4. Screens
 
-1. **Today**: workout in progress, templates, "Empty workout".
+1. **Today** (`/today`, "Train" in the navigation): workout in progress, templates, "Empty workout".
 2. **Active workout**: one card per exercise with set rows (load · reps · RPE · ✓); rest-timer bar pinned to the bottom; large controls in the lower half for one-thumb use.
 3. **Templates**: list and editor.
 4. **Library**: searchable list; exercise detail with PRs, charts and history.
 5. **History**: list by week and workout detail.
-6. **Body metrics**: quick entry and chart.
+6. **Body metrics**: quick entry and chart; the metrics overview (§13.6) is the first page.
 7. **Settings**: unit (kg/lb), load step, default rest, language, theme, backup/restore, **Sync** (turn on, show the recovery code once, join a device, status, "Sync now").
 
 ## 5. Data model
@@ -234,12 +235,34 @@ next to the average weekly sets of that region; changes within the device's erro
 ### 13.5 Measurement reminders
 
 Defaults: station every two weeks, tape every two weeks (morning, before eating), home blood
-pressure twice a week; adjustable in Settings. The Body page shows what is due or overdue, and an
+pressure twice a week; adjustable in Settings. The metrics page and the Weight section show what is due or overdue, and an
 `.ics` file adds repeating events to a calendar with neutral titles and no personal data.
 Only home readings count for blood pressure: a station or clinic reading is not the routine.
 The first event falls on the due day at 07:00, or tomorrow when a measurement is already due.
 
-### 13.6 Rules
+### 13.6 Metrics overview
+
+The app opens on the body metrics at `/`. The navigation reads Metrics · Train · History · Library ·
+Settings; Metrics stays marked on every `/body` page. Top to bottom, every block computed from the
+device's data and linking to its detail page:
+
+1. Title with the number and span of reports, "Add a report", links to the body sections, and a chip
+   per measurement saying when it is due.
+2. Four tiles for weight, fat mass, skeletal muscle and body fat, each with its change since the
+   first report and a sparkline. A muscle change under 1 kg reads as within the scale's error.
+3. Weight split into lean and fat, one bar per report (last four), with the change since the first.
+4. The latest report against the device's normal ranges, the first report as a grey dot.
+5. Lean mass change by region, and blood pressure as systolic against diastolic (home dots, station
+   or clinic squares, dashed 135/85 home reference) with the 30-day home average.
+6. Progress to goals: the scale's target weight, and fat mass and body fat down to the top of the
+   normal range when they start above it. The pace per week comes from the first and latest
+   reports; the estimate follows fat until it is in range, then the target weight.
+7. The latest tape day with the waist-to-hip ratio.
+
+With no report the page invites the first one (and the demo). Blocks appear together once every
+query has settled, and a block without data is left out.
+
+### 13.7 Rules
 
 Measurements stay integers in the smallest unit; data stays on the device unless sync is on; the
 demo and tests use made-up numbers only; the app gives no diagnosis and no nutrition advice.
@@ -252,3 +275,4 @@ demo and tests use made-up numbers only; the app gives no diagnosis and no nutri
 | 4   | `feat/tape-measurements`     | Tape measurements and derived ratios                           |
 | 5   | `feat/region-training`       | Region weights, sets per region, comparison by report interval |
 | 6   | `feat/measurement-reminders` | Due status, `.ics`, reminder settings                          |
+| 7   | `feat/metrics-home`          | Metrics overview as the first page, sample body data in demo   |

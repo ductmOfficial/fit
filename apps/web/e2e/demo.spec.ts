@@ -16,7 +16,7 @@ test("explores sample data in memory and leaves it untouched", async ({ page }) 
   await page.reload();
   await expect(page.getByRole("region", { name: "Demo" })).toBeVisible();
   await page.getByRole("button", { name: "Leave demo" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start with your first report" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Demo" })).toBeHidden();
   await page.getByRole("link", { name: "History" }).click();
   await expect(page.getByText("No finished workouts yet.")).toBeVisible();

@@ -19,7 +19,7 @@ describe("update notice", () => {
   it("offers to reload when a new version is waiting", async () => {
     const user = userEvent.setup();
     await renderAt("/");
-    await screen.findByRole("heading", { name: "Today" });
+    await screen.findByRole("heading", { name: "Body metrics" });
     expect(screen.queryByText("A new version is ready.")).toBeNull();
     const reload = vi.fn();
     act(() => {
