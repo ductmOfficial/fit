@@ -8,6 +8,8 @@ export interface NumberInputProps {
   readonly error?: ReactNode;
   /** Allow one decimal separator (dot or comma), for loads. */
   readonly decimal?: boolean;
+  /** Allow a leading minus sign. */
+  readonly signed?: boolean;
   readonly className?: string;
 }
 
@@ -21,6 +23,7 @@ export function NumberInput({
   onChange,
   error,
   decimal,
+  signed,
   className,
 }: NumberInputProps) {
   return (
@@ -29,11 +32,13 @@ export function NumberInput({
       value={value}
       error={error}
       className={className}
-      inputMode={decimal ? "decimal" : "numeric"}
+      // iOS number pads have no minus key; signed fields use the full keyboard.
+      inputMode={signed ? "text" : decimal ? "decimal" : "numeric"}
       autoComplete="off"
       onChange={(event) => {
         const next = event.target.value;
-        if ((decimal ? /^\d*([.,]\d*)?$/ : /^\d*$/).test(next)) onChange(next);
+        const sign = signed ? "-?" : "";
+        if (new RegExp(`^${sign}\\d*${decimal ? "([.,]\\d*)?" : ""}$`).test(next)) onChange(next);
       }}
     />
   );

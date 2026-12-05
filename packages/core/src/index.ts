@@ -22,3 +22,12 @@ export {
   type RecordKind,
   type Records,
 } from "./records.js";
+export {
+  comparabilityIssues,
+  rangeStatus,
+  weightChange,
+  type ComparabilityIssue,
+  type RangeStatus,
+  type ScanLike,
+  type WeightChange,
+} from "./body.js";

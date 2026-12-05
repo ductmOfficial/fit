@@ -36,3 +36,17 @@ describe("parseWhole", () => {
     expect(parseWhole("  ")).toBeNull();
   });
 });
+
+describe("signed NumberInput", () => {
+  it("accepts a leading minus", async () => {
+    const user = userEvent.setup();
+    function Signed() {
+      const [value, setValue] = useState("");
+      return <NumberInput label="Change" value={value} onChange={setValue} decimal signed />;
+    }
+    render(<Signed />);
+    const input = screen.getByRole("textbox", { name: "Change" });
+    await user.type(input, "-7.4-");
+    expect(input).toHaveValue("-7.4");
+  });
+});
