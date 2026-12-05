@@ -28,7 +28,7 @@ Goals:
 | Tier   | Features                                                                                                                                                                                                            |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MVP    | Exercise library · Workout templates · Logging sets/reps/load with optional RPE · Rest timer · History and PRs · Body weight · Progress charts · JSON backup/restore · Encrypted sync between devices · Offline PWA |
-| Later  | Weekly programs · Body measurements · Manual cardio (duration, distance) · Progression suggestions · `.ics` reminders · Unlock sync with a passkey                                                                  |
+| Later  | Weekly programs · Manual cardio (duration, distance) · Progression suggestions · Unlock sync with a passkey                                                                                                         |
 | Future | Import Apple Health `export.xml` to attach duration and heart rate to workouts · Expo app reusing `@fit/core`                                                                                                       |
 | P5     | Body composition reports, blood pressure, tape measurements, training by body region, measurement reminders (section 13)                                                                                            |
 | Out    | Meal plans and calorie goals · Medical or injury advice · Social features · Multiple users                                                                                                                          |
@@ -236,6 +236,8 @@ next to the average weekly sets of that region; changes within the device's erro
 Defaults: station every two weeks, tape every two weeks (morning, before eating), home blood
 pressure twice a week; adjustable in Settings. The Body page shows what is due or overdue, and an
 `.ics` file adds repeating events to a calendar with neutral titles and no personal data.
+Only home readings count for blood pressure: a station or clinic reading is not the routine.
+The first event falls on the due day at 07:00, or tomorrow when a measurement is already due.
 
 ### 13.6 Rules
 

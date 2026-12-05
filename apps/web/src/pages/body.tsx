@@ -7,6 +7,7 @@ import { useState, type SubmitEvent } from "react";
 import { BodyNav } from "../components/body-nav";
 import { LineChart } from "../components/line-chart";
 import { NumberInput } from "../components/number-input";
+import { RemindersCard } from "../components/reminders-card";
 import { useBodyWeights, useDbMutation, useSettings } from "../db/queries";
 import { useT } from "../i18n/translate";
 import { fromLocalDay, toLocalDay } from "../lib/day";
@@ -70,6 +71,7 @@ export function BodyPage() {
         </h1>
         <p className="text-sen-sm text-sen-fg-muted">{t("body.private")}</p>
       </div>
+      <RemindersCard />
       <form onSubmit={onSubmit} noValidate className="grid grid-cols-2 items-end gap-3">
         <TextField
           label={t("body.date")}

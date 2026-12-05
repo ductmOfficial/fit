@@ -19,7 +19,11 @@ describe("settings", () => {
   it("saves and overwrites values", async () => {
     await saveSettings(db, { unit: "lb" });
     await saveSettings(db, { unit: "lb", loadStep: { kg: 1.25, lb: 2.5 } });
-    expect(await getSettings(db)).toEqual({ unit: "lb", loadStep: { kg: 1.25, lb: 2.5 } });
+    expect(await getSettings(db)).toEqual({
+      unit: "lb",
+      loadStep: { kg: 1.25, lb: 2.5 },
+      reminderDays: DEFAULT_SETTINGS.reminderDays,
+    });
     expect(await db.select().from(setting)).toHaveLength(2);
   });
 
@@ -32,5 +36,14 @@ describe("settings", () => {
     await db.delete(setting);
     await db.insert(setting).values({ key: "loadStep", value: "heavy" });
     expect((await getSettings(db)).loadStep).toEqual(DEFAULT_SETTINGS.loadStep);
+  });
+
+  it("keeps reminder intervals and rejects ones off the list", async () => {
+    await saveSettings(db, { reminderDays: { scan: 28, tape: 14, bp: 7 } });
+    expect((await getSettings(db)).reminderDays).toEqual({ scan: 28, tape: 14, bp: 7 });
+    await saveSettings(db, { reminderDays: { scan: 5, tape: 14, bp: 7 } });
+    expect((await getSettings(db)).reminderDays).toEqual(DEFAULT_SETTINGS.reminderDays);
+    await saveSettings(db, { reminderDays: "often" as never });
+    expect((await getSettings(db)).reminderDays).toEqual(DEFAULT_SETTINGS.reminderDays);
   });
 });

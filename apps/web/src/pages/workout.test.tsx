@@ -255,7 +255,21 @@ describe("unit settings", () => {
       expect(step).toHaveTextContent("2.5 lb");
     });
     const { getSettings } = await import("@fit/db");
-    expect(await getSettings(db)).toEqual({ unit: "lb", loadStep: { kg: 2.5, lb: 2.5 } });
+    expect(await getSettings(db)).toMatchObject({ unit: "lb", loadStep: { kg: 2.5, lb: 2.5 } });
+  });
+
+  it("changes how often blood pressure is due", async () => {
+    const user = userEvent.setup();
+    await renderAt("/settings");
+    const bp = await screen.findByRole("button", { name: /Blood pressure at home every/ });
+    expect(bp).toHaveTextContent("3 days");
+    await user.click(bp);
+    await user.click(screen.getByRole("option", { name: "1 day" }));
+    await vi.waitFor(() => {
+      expect(bp).toHaveTextContent("1 day");
+    });
+    const { getSettings } = await import("@fit/db");
+    expect((await getSettings(db)).reminderDays).toEqual({ scan: 14, tape: 14, bp: 1 });
   });
 });
 

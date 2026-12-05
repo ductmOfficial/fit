@@ -1,5 +1,5 @@
-import { toGrams, type MassUnit } from "@fit/core";
-import { DEFAULT_SETTINGS, LOAD_STEP_CHOICES, saveSettings } from "@fit/db";
+import { MEASUREMENTS, toGrams, type MassUnit } from "@fit/core";
+import { DEFAULT_SETTINGS, LOAD_STEP_CHOICES, REMINDER_DAY_CHOICES, saveSettings } from "@fit/db";
 import { Select, SelectItem } from "@ductmofficial/sen-ui";
 
 import { BackupSection } from "../components/backup-section";
@@ -58,6 +58,27 @@ export function SettingsPage() {
           </SelectItem>
         ))}
       </Select>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-lg font-semibold">{t("settings.reminders")}</legend>
+        {MEASUREMENTS.map((measurement) => (
+          <Select
+            key={measurement}
+            label={t(`settings.reminders.${measurement}`)}
+            value={String(settings.reminderDays[measurement])}
+            onChange={(key) => {
+              save.mutate({
+                reminderDays: { ...settings.reminderDays, [measurement]: Number(key) },
+              });
+            }}
+          >
+            {REMINDER_DAY_CHOICES.map((days) => (
+              <SelectItem key={days} id={String(days)}>
+                {days === 1 ? t("settings.reminders.day") : t("settings.reminders.days", { days })}
+              </SelectItem>
+            ))}
+          </Select>
+        ))}
+      </fieldset>
       <Select
         label={t("settings.language")}
         value={locale}

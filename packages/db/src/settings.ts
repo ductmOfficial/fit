@@ -1,4 +1,10 @@
-import { DEFAULT_LOAD_STEP, type MassUnit } from "@fit/core";
+import {
+  DEFAULT_INTERVALS,
+  DEFAULT_LOAD_STEP,
+  MEASUREMENTS,
+  type MassUnit,
+  type Measurement,
+} from "@fit/core";
 
 import type { DbOrTx } from "./client";
 import { setting } from "./schema";
@@ -7,9 +13,18 @@ import { setting } from "./schema";
 export interface Settings {
   readonly unit: MassUnit;
   readonly loadStep: Readonly<Record<MassUnit, number>>;
+  /** Days between measurements, for the reminders on the Body page. */
+  readonly reminderDays: Readonly<Record<Measurement, number>>;
 }
 
-export const DEFAULT_SETTINGS: Settings = { unit: "kg", loadStep: DEFAULT_LOAD_STEP };
+export const DEFAULT_SETTINGS: Settings = {
+  unit: "kg",
+  loadStep: DEFAULT_LOAD_STEP,
+  reminderDays: DEFAULT_INTERVALS,
+};
+
+/** Reminder intervals a user can pick, in days. */
+export const REMINDER_DAY_CHOICES: readonly number[] = [1, 2, 3, 4, 7, 14, 21, 28, 30, 60, 90];
 
 /** Load steps a user can pick, per unit. */
 export const LOAD_STEP_CHOICES: Readonly<Record<MassUnit, readonly number[]>> = {
@@ -29,6 +44,18 @@ function readSteps(value: unknown): Settings["loadStep"] | undefined {
   return ok("kg", kg) && ok("lb", lb) ? { kg: kg as number, lb: lb as number } : undefined;
 }
 
+function readReminderDays(value: unknown): Settings["reminderDays"] | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const stored = value as Record<string, unknown>;
+  const ok = MEASUREMENTS.every((m) => {
+    const days = stored[m];
+    return typeof days === "number" && REMINDER_DAY_CHOICES.includes(days);
+  });
+  return ok
+    ? (Object.fromEntries(MEASUREMENTS.map((m) => [m, stored[m]])) as Record<Measurement, number>)
+    : undefined;
+}
+
 /** Stored settings over the defaults; unknown or broken values fall back to the default. */
 export async function getSettings(db: DbOrTx): Promise<Settings> {
   const rows = await db.select().from(setting);
@@ -36,6 +63,7 @@ export async function getSettings(db: DbOrTx): Promise<Settings> {
   return {
     unit: readUnit(stored.get("unit")) ?? DEFAULT_SETTINGS.unit,
     loadStep: readSteps(stored.get("loadStep")) ?? DEFAULT_SETTINGS.loadStep,
+    reminderDays: readReminderDays(stored.get("reminderDays")) ?? DEFAULT_SETTINGS.reminderDays,
   };
 }
 

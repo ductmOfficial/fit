@@ -4,6 +4,7 @@ import {
   getExercise,
   getScan,
   getSettings,
+  lastMeasured,
   getTemplate,
   getWorkout,
   listBodyWeights,
@@ -138,6 +139,13 @@ export function useRegionSets() {
   return useQuery({
     queryKey: [DATA_KEY, "region-sets"],
     queryFn: async () => regionSets(await getDb()),
+  });
+}
+
+export function useLastMeasured() {
+  return useQuery({
+    queryKey: [DATA_KEY, "last-measured"],
+    queryFn: async () => lastMeasured(await getDb()),
   });
 }
 
