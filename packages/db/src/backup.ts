@@ -1,7 +1,10 @@
 import type { DbOrTx } from "./client";
 import { rowFromJson, rowToJson } from "./rows";
 import {
+  bloodPressure,
   bodyMetric,
+  bodyScan,
+  bodyScanSegment,
   exercise,
   setEntry,
   setting,
@@ -11,7 +14,9 @@ import {
   workoutTemplate,
 } from "./schema";
 
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
+/** Versions this app can restore; version 1 predates the body metric tables. */
+const READABLE_VERSIONS = new Set([1, 2]);
 
 /**
  * Tables in the order they can be inserted (parents first). Tombstoned rows are kept, so a
@@ -26,10 +31,14 @@ const TABLES = {
   setEntry,
   bodyMetric,
   setting,
+  bodyScan,
+  bodyScanSegment,
+  bloodPressure,
 } as const;
 
 type TableName = keyof typeof TABLES;
 const TABLE_NAMES = Object.keys(TABLES) as TableName[];
+const BODY_TABLES = new Set<TableName>(["bodyScan", "bodyScanSegment", "bloodPressure"]);
 
 export interface Backup {
   readonly app: "fit";
@@ -64,18 +73,24 @@ export function parseBackup(value: unknown): Backup {
     throw new BackupError("not-a-backup", "this file is not a fit backup");
   }
   const { version, exportedAt, data } = value as Record<string, unknown>;
-  if (version !== BACKUP_VERSION) {
+  if (typeof version !== "number" || !READABLE_VERSIONS.has(version)) {
     throw new BackupError("unknown-version", `unsupported backup version ${String(version)}`);
   }
+  // A version 1 file has no body metric tables; they start empty.
+  const required = version === 1 ? TABLE_NAMES.filter((n) => !BODY_TABLES.has(n)) : TABLE_NAMES;
   if (
     typeof exportedAt !== "string" ||
     typeof data !== "object" ||
     data === null ||
-    !TABLE_NAMES.every((name) => Array.isArray((data as Record<string, unknown>)[name]))
+    !required.every((name) => Array.isArray((data as Record<string, unknown>)[name]))
   ) {
     throw new BackupError("invalid-data", "the backup is missing tables");
   }
-  return value as Backup;
+  const tables = data as Record<string, unknown>;
+  const filled = Object.fromEntries(
+    TABLE_NAMES.map((name) => [name, Array.isArray(tables[name]) ? tables[name] : []]),
+  ) as Backup["data"];
+  return { app: "fit", version: BACKUP_VERSION, exportedAt, data: filled };
 }
 
 /**

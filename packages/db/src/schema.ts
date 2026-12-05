@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   date,
   index,
@@ -44,18 +45,33 @@ export const MUSCLE_GROUPS = [
   "cardio",
 ] as const;
 export const SET_KINDS = ["warmup", "working"] as const;
-export const BODY_METRIC_KINDS = ["weight"] as const;
+export const BODY_METRIC_KINDS = [
+  "weight",
+  "chest",
+  "waist",
+  "hip",
+  "shoulder_circumference",
+  "shoulder_width",
+] as const;
+export const BODY_REGIONS = ["left_arm", "right_arm", "trunk", "left_leg", "right_leg"] as const;
+export const BP_LOCATIONS = ["home", "station", "clinic", "other"] as const;
+export const ARMS = ["left", "right"] as const;
 
 export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 export type BodyMetricKind = (typeof BODY_METRIC_KINDS)[number];
+export type BodyRegion = (typeof BODY_REGIONS)[number];
+export type BpLocation = (typeof BP_LOCATIONS)[number];
 
 export const exerciseKind = pgEnum("exercise_kind", EXERCISE_KINDS);
 export const equipment = pgEnum("equipment", EQUIPMENT);
 export const muscleGroup = pgEnum("muscle_group", MUSCLE_GROUPS);
 export const setKind = pgEnum("set_kind", SET_KINDS);
 export const bodyMetricKind = pgEnum("body_metric_kind", BODY_METRIC_KINDS);
+export const bodyRegion = pgEnum("body_region", BODY_REGIONS);
+export const bpLocation = pgEnum("bp_location", BP_LOCATIONS);
+export const arm = pgEnum("arm", ARMS);
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -199,7 +215,9 @@ export const bodyMetric = pgTable(
     id: text("id").primaryKey(),
     measuredOn: date("measured_on").notNull(),
     kind: bodyMetricKind("kind").notNull(),
+    // Grams for weight, millimetres for tape measurements.
     value: integer("value").notNull(),
+    note: text("note"),
     ...timestamps,
   },
   (t) => [
@@ -216,6 +234,117 @@ export const setting = pgTable("setting", {
     .defaultNow()
     .$onUpdate(() => new Date()),
 });
+
+/**
+ * One body composition report (a bioimpedance scale or station). Percentages, BMI and the
+ * skeletal muscle index are stored ×10, the waist-to-hip ratio ×100 (ADR 0001). Each report keeps
+ * the device's own normal ranges, which shift slightly between visits.
+ */
+export const bodyScan = pgTable(
+  "body_scan",
+  {
+    id: text("id").primaryKey(),
+    measuredAt: timestamp("measured_at", { withTimezone: true }).notNull(),
+    device: text("device"),
+    deviceVersion: text("device_version"),
+    location: text("location"),
+    fasted: boolean("fasted"),
+    minutesSinceCaffeine: integer("minutes_since_caffeine"),
+    note: text("note"),
+    weightG: integer("weight_g").notNull(),
+    heightMm: integer("height_mm"),
+    bodyScore: smallint("body_score"),
+    bodyType: text("body_type"),
+    smmG: integer("smm_g"),
+    fatMassG: integer("fat_mass_g"),
+    pbfX10: smallint("pbf_x10"),
+    leanMassG: integer("lean_mass_g"),
+    proteinG: integer("protein_g"),
+    proteinPctX10: smallint("protein_pct_x10"),
+    mineralG: integer("mineral_g"),
+    waterMl: integer("water_ml"),
+    waterPctX10: smallint("water_pct_x10"),
+    musclePctX10: smallint("muscle_pct_x10"),
+    smiX10: smallint("smi_x10"),
+    visceralLevel: smallint("visceral_level"),
+    whrX100: smallint("whr_x100"),
+    bmiX10: smallint("bmi_x10"),
+    obesityPct: smallint("obesity_pct"),
+    bmrKcal: integer("bmr_kcal"),
+    maintenanceKcal: integer("maintenance_kcal"),
+    targetWeightG: integer("target_weight_g"),
+    adjustWeightG: integer("adjust_weight_g"),
+    adjustMuscleG: integer("adjust_muscle_g"),
+    adjustFatG: integer("adjust_fat_g"),
+    ranges: jsonb("ranges").$type<Record<string, { low?: number; high?: number }>>(),
+    ...timestamps,
+  },
+  (t) => [
+    index("body_scan_measured_at_idx").on(t.measuredAt),
+    check("body_scan_weight", sql`${t.weightG} > 0`),
+    check(
+      "body_scan_caffeine",
+      sql`${t.minutesSinceCaffeine} is null or ${t.minutesSinceCaffeine} >= 0`,
+    ),
+  ],
+);
+
+/** Lean and fat mass per body region of a scan; travels with its scan. */
+export const bodyScanSegment = pgTable(
+  "body_scan_segment",
+  {
+    id: text("id").primaryKey(),
+    scanId: text("scan_id")
+      .notNull()
+      .references(() => bodyScan.id, { onDelete: "cascade" }),
+    region: bodyRegion("region").notNull(),
+    leanG: integer("lean_g"),
+    fatG: integer("fat_g"),
+    leanImbalanceX10: smallint("lean_imbalance_x10"),
+    /** False when the regional fat came from a summary that could not be checked. */
+    fatVerified: boolean("fat_verified").notNull().default(true),
+  },
+  (t) => [
+    uniqueIndex("body_scan_segment_region_idx").on(t.scanId, t.region),
+    check(
+      "body_scan_segment_mass",
+      sql`(${t.leanG} is null or ${t.leanG} >= 0) and (${t.fatG} is null or ${t.fatG} >= 0)`,
+    ),
+  ],
+);
+
+/** One blood pressure reading, with where and how it was taken. */
+export const bloodPressure = pgTable(
+  "blood_pressure",
+  {
+    id: text("id").primaryKey(),
+    measuredAt: timestamp("measured_at", { withTimezone: true }).notNull(),
+    systolic: smallint("systolic").notNull(),
+    diastolic: smallint("diastolic").notNull(),
+    pulse: smallint("pulse"),
+    location: bpLocation("location").notNull().default("home"),
+    device: text("device"),
+    minutesSinceCaffeine: integer("minutes_since_caffeine"),
+    arm: arm("arm"),
+    // A reading taken by the station that produced a scan.
+    scanId: text("scan_id").references(() => bodyScan.id, { onDelete: "set null" }),
+    note: text("note"),
+    ...timestamps,
+  },
+  (t) => [
+    index("blood_pressure_measured_at_idx").on(t.measuredAt),
+    check("blood_pressure_systolic", sql`${t.systolic} between 60 and 260`),
+    check(
+      "blood_pressure_diastolic",
+      sql`${t.diastolic} between 30 and 160 and ${t.diastolic} < ${t.systolic}`,
+    ),
+    check("blood_pressure_pulse", sql`${t.pulse} is null or ${t.pulse} between 25 and 250`),
+    check(
+      "blood_pressure_caffeine",
+      sql`${t.minutesSinceCaffeine} is null or ${t.minutesSinceCaffeine} >= 0`,
+    ),
+  ],
+);
 
 // Sync bookkeeping, local to each device (ADR 0004). Not part of backups.
 
@@ -250,4 +379,7 @@ export const syncState = pgTable("sync_state", {
 export type Exercise = typeof exercise.$inferSelect;
 export type Workout = typeof workout.$inferSelect;
 export type SetEntry = typeof setEntry.$inferSelect;
+export type BodyScan = typeof bodyScan.$inferSelect;
+export type BodyScanSegment = typeof bodyScanSegment.$inferSelect;
+export type BloodPressure = typeof bloodPressure.$inferSelect;
 export type NewExercise = typeof exercise.$inferInsert;

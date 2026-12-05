@@ -7,6 +7,7 @@ const TIMESTAMP_FIELDS = new Set([
   "startedAt",
   "endedAt",
   "doneAt",
+  "measuredAt",
 ]);
 
 /** A row as plain JSON: dates become ISO strings. */

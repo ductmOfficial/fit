@@ -4,7 +4,10 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import type { Db, DbOrTx } from "./client";
 import { rowFromJson, rowToJson } from "./rows";
 import {
+  bloodPressure,
   bodyMetric,
+  bodyScan,
+  bodyScanSegment,
   exercise,
   setEntry,
   setting,
@@ -18,7 +21,15 @@ import {
 } from "./schema";
 
 /** Aggregate types, in the order they can be applied: referenced rows first. */
-export const AGGREGATE_TYPES = ["setting", "exercise", "body", "template", "workout"] as const;
+export const AGGREGATE_TYPES = [
+  "setting",
+  "exercise",
+  "body",
+  "scan",
+  "bp",
+  "template",
+  "workout",
+] as const;
 export type AggregateType = (typeof AGGREGATE_TYPES)[number];
 
 const order = (type: string) => AGGREGATE_TYPES.indexOf(type as AggregateType);
@@ -100,6 +111,20 @@ export async function exportAggregate(
       const [row] = await db.select().from(setting).where(eq(setting.key, id));
       return row ? rowToJson(row) : null;
     }
+    case "bp": {
+      const [row] = await db.select().from(bloodPressure).where(eq(bloodPressure.id, id));
+      return row ? rowToJson(row) : null;
+    }
+    case "scan": {
+      const [row] = await db.select().from(bodyScan).where(eq(bodyScan.id, id));
+      if (!row) return null;
+      const segments = await db
+        .select()
+        .from(bodyScanSegment)
+        .where(eq(bodyScanSegment.scanId, id))
+        .orderBy(asc(bodyScanSegment.region));
+      return { scan: rowToJson(row), segments: segments.map(rowToJson) };
+    }
     case "template": {
       const [row] = await db.select().from(workoutTemplate).where(eq(workoutTemplate.id, id));
       if (!row) return null;
@@ -135,7 +160,7 @@ export async function exportAggregate(
 
 type Json = Record<string, unknown>;
 
-async function exists(db: DbOrTx, table: typeof workoutTemplate, id: unknown) {
+async function exists(db: DbOrTx, table: typeof workoutTemplate | typeof bodyScan, id: unknown) {
   if (typeof id !== "string") return false;
   const [row] = await db.select({ id: table.id }).from(table).where(eq(table.id, id));
   return row !== undefined;
@@ -174,6 +199,35 @@ export async function importAggregate(
       else {
         const row = value(payload as Json) as typeof setting.$inferInsert;
         await db.insert(setting).values(row).onConflictDoUpdate({ target: setting.key, set: row });
+      }
+      return;
+    }
+    case "bp": {
+      if (payload === null) await db.delete(bloodPressure).where(eq(bloodPressure.id, id));
+      else {
+        const row = value(payload as Json) as typeof bloodPressure.$inferInsert;
+        // The scan it came from may have been deleted on this device.
+        if (row.scanId && !(await exists(db, bodyScan, row.scanId))) row.scanId = null;
+        await db
+          .insert(bloodPressure)
+          .values(row)
+          .onConflictDoUpdate({ target: bloodPressure.id, set: row });
+      }
+      return;
+    }
+    case "scan": {
+      await db.delete(bodyScanSegment).where(eq(bodyScanSegment.scanId, id));
+      if (payload === null) {
+        await db.delete(bodyScan).where(eq(bodyScan.id, id));
+        return;
+      }
+      const { scan, segments } = payload as { scan: Json; segments: Json[] };
+      const row = value(scan) as typeof bodyScan.$inferInsert;
+      await db.insert(bodyScan).values(row).onConflictDoUpdate({ target: bodyScan.id, set: row });
+      if (segments.length > 0) {
+        await db
+          .insert(bodyScanSegment)
+          .values(segments.map((g) => value(g) as typeof bodyScanSegment.$inferInsert));
       }
       return;
     }
@@ -342,6 +396,9 @@ async function aggregateIds(db: DbOrTx): Promise<[AggregateType, string][]> {
   for (const r of await db.select({ id: setting.key }).from(setting)) ids.push(["setting", r.id]);
   for (const r of await db.select({ id: exercise.id }).from(exercise)) ids.push(["exercise", r.id]);
   for (const r of await db.select({ id: bodyMetric.id }).from(bodyMetric)) ids.push(["body", r.id]);
+  for (const r of await db.select({ id: bodyScan.id }).from(bodyScan)) ids.push(["scan", r.id]);
+  for (const r of await db.select({ id: bloodPressure.id }).from(bloodPressure))
+    ids.push(["bp", r.id]);
   for (const r of await db.select({ id: workoutTemplate.id }).from(workoutTemplate)) {
     ids.push(["template", r.id]);
   }
@@ -386,6 +443,9 @@ export async function replaceWithSnapshot(
     for (const table of [setEntry, workoutExercise, workout, templateExercise, workoutTemplate]) {
       await tx.delete(table);
     }
+    await tx.delete(bloodPressure);
+    await tx.delete(bodyScanSegment);
+    await tx.delete(bodyScan);
     await tx.delete(bodyMetric);
     await tx.delete(setting);
     await tx.delete(exercise);
@@ -404,6 +464,8 @@ export async function hasOwnData(db: DbOrTx): Promise<boolean> {
     select exists (select 1 from ${workout})
         or exists (select 1 from ${workoutTemplate})
         or exists (select 1 from ${bodyMetric})
+        or exists (select 1 from ${bodyScan})
+        or exists (select 1 from ${bloodPressure})
         or exists (select 1 from ${setting})
         or exists (
           select 1 from ${exercise}

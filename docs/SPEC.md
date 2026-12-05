@@ -30,6 +30,7 @@ Goals:
 | MVP    | Exercise library · Workout templates · Logging sets/reps/load with optional RPE · Rest timer · History and PRs · Body weight · Progress charts · JSON backup/restore · Encrypted sync between devices · Offline PWA |
 | Later  | Weekly programs · Body measurements · Manual cardio (duration, distance) · Progression suggestions · `.ics` reminders · Unlock sync with a passkey                                                                  |
 | Future | Import Apple Health `export.xml` to attach duration and heart rate to workouts · Expo app reusing `@fit/core`                                                                                                       |
+| P5     | Body composition reports, blood pressure, tape measurements, training by body region, measurement reminders (section 13)                                                                                            |
 | Out    | Meal plans and calorie goals · Medical or injury advice · Social features · Multiple users                                                                                                                          |
 
 ## 3. MVP features and acceptance criteria
@@ -170,3 +171,82 @@ If time runs short, cut demo mode first, then "Later" features. Tests, README an
 - Default unit kg; load step 2.5 kg / 5 lb.
 - Weeks start on Monday; dates use the device time zone.
 - MIT licence.
+
+## 13. Phase 5: body metrics
+
+P5 starts from the measurements a lifter already collects (body composition reports from a
+bioimpedance station or scale, blood pressure readings, tape measurements) and stores them in full,
+with the conditions they were taken in, so that later readings can be compared fairly. It then puts
+regional lean mass next to the training each region received.
+
+### 13.1 Body composition reports
+
+A report (`body_scan`) is one visit to a bioimpedance station or scale, an aggregate of its own with
+up to five regional rows (`body_scan_segment`: arms, trunk, legs).
+
+| Group          | Fields                                                                                                                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| When and where | `measured_at`, `device`, `device_version`, `location`                                                                                                                                                          |
+| Conditions     | `fasted`, `minutes_since_caffeine`, `note`                                                                                                                                                                     |
+| Basics         | `weight_g` (required), `height_mm`, `body_score`, `body_type` (the device's label)                                                                                                                             |
+| Composition    | `smm_g`, `fat_mass_g`, `pbf_x10`, `lean_mass_g`, `protein_g`, `protein_pct_x10`, `mineral_g`, `water_ml`, `water_pct_x10`, `muscle_pct_x10`, `smi_x10`, `visceral_level`, `whr_x100`, `bmi_x10`, `obesity_pct` |
+| Energy         | `bmr_kcal`, `maintenance_kcal`                                                                                                                                                                                 |
+| Device goal    | `target_weight_g`, `adjust_weight_g`, `adjust_muscle_g`, `adjust_fat_g`                                                                                                                                        |
+| Device ranges  | `ranges` (per field `{low, high}`; they shift slightly between visits, so each report keeps its own)                                                                                                           |
+| Per region     | `lean_g`, `fat_g`, `lean_imbalance_x10`, `fat_verified` (false when regional fat came from an unverified summary)                                                                                              |
+
+- Saving a report also saves its weight as that day's body weight when the day has none yet
+  (a checkbox, on by default).
+- Screens: list, detail (each value against the device's range, regions), comparison of two reports
+  including the quality of the weight change (share of fat and lean in it), and an entry form with
+  the optional fields folded away.
+- Two reports taken with a different device version or in different conditions are flagged as not
+  directly comparable.
+
+### 13.2 Blood pressure
+
+One reading (`blood_pressure`) is an aggregate: `measured_at`, `systolic`, `diastolic`, `pulse`,
+`location` (home, station, clinic, other), `device`, `minutes_since_caffeine`, `arm`, `scan_id`
+(the station reading of a report), `note`. Systolic 60–260, diastolic 30–160 and below systolic,
+pulse 25–250.
+
+Screens: quick entry, list, a chart by location, the seven-day average of home readings, and a
+reference line at 135/85 labelled as the home reference. No other judgement is made.
+
+### 13.3 Tape measurements
+
+Daily values in `body_metric` with the kinds `chest`, `waist`, `hip`, `shoulder_circumference` and
+`shoulder_width` (millimetres) and a `note`. Waist-to-hip and waist-to-height (height from the
+latest report) are derived.
+
+### 13.4 Training by body region
+
+Regions follow the bioimpedance split: trunk (chest, back, shoulders, core), arms (biceps, triceps)
+and legs (quads, hamstrings, glutes, calves). Each built-in exercise carries region weights in code
+(primary 1, secondary 0.5; for example the bench press is trunk 1, arms 0.5); a custom exercise
+counts fully for the region of its muscle group. Hard sets per week per region are done working
+sets times the weight.
+
+For each interval between two consecutive reports, a screen shows the change in regional lean mass
+next to the average weekly sets of that region; changes within the device's error read as
+"no change". Intervals without logged training say so.
+
+### 13.5 Measurement reminders
+
+Defaults: station every two weeks, tape every two weeks (morning, before eating), home blood
+pressure twice a week; adjustable in Settings. The Body page shows what is due or overdue, and an
+`.ics` file adds repeating events to a calendar with neutral titles and no personal data.
+
+### 13.6 Rules
+
+Measurements stay integers in the smallest unit; data stays on the device unless sync is on; the
+demo and tests use made-up numbers only; the app gives no diagnosis and no nutrition advice.
+
+| PR  | Branch                       | Content                                                        |
+| --- | ---------------------------- | -------------------------------------------------------------- |
+| 1   | `feat/body-schema`           | Tables, capture triggers, sync aggregates, backup version 2    |
+| 2   | `feat/body-scans`            | Report entry, list, detail, comparison, comparability warning  |
+| 3   | `feat/blood-pressure`        | Quick entry, chart, home average                               |
+| 4   | `feat/tape-measurements`     | Tape measurements and derived ratios                           |
+| 5   | `feat/region-training`       | Region weights, sets per region, comparison by report interval |
+| 6   | `feat/measurement-reminders` | Due status, `.ics`, reminder settings                          |
