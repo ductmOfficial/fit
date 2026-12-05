@@ -28,6 +28,10 @@ const ScansPage = lazyRouteComponent(() => import("./pages/scans"), "ScansPage")
 const NewScanPage = lazyRouteComponent(() => import("./pages/scan-form"), "NewScanPage");
 const EditScanPage = lazyRouteComponent(() => import("./pages/scan-form"), "EditScanPage");
 const ScanDetailPage = lazyRouteComponent(() => import("./pages/scan-detail"), "ScanDetailPage");
+const BloodPressurePage = lazyRouteComponent(
+  () => import("./pages/blood-pressure"),
+  "BloodPressurePage",
+);
 const SettingsPage = lazyRouteComponent(() => import("./pages/settings"), "SettingsPage");
 // The template editor is used away from the gym; loading it on demand also keeps its param types
 // from depending on the route tree that includes it.
@@ -99,6 +103,11 @@ const editScanRoute = createRoute({
   path: "/body/scans/$scanId/edit",
   component: EditScanPage,
 });
+const bloodPressureRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/body/bp",
+  component: BloodPressurePage,
+});
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -127,6 +136,7 @@ const routeTree = rootRoute.addChildren([
   newScanRoute,
   scanRoute,
   editScanRoute,
+  bloodPressureRoute,
   settingsRoute,
   newTemplateRoute,
   templateRoute,

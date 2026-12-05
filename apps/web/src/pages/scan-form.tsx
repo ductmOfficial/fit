@@ -14,7 +14,7 @@ import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 
 import { BodyNav } from "../components/body-nav";
-import { NumberInput } from "../components/number-input";
+import { NumberInput, parseWhole } from "../components/number-input";
 import { useDbMutation, useScan, useSettings } from "../db/queries";
 import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
@@ -52,6 +52,7 @@ interface Draft {
   ranges: Record<string, { low: string; high: string }>;
   segments: Record<BodyRegion, SegmentDraft>;
   dailyWeight: boolean;
+  bp: { systolic: string; diastolic: string; pulse: string };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -106,6 +107,7 @@ function toDraft(scan: Scan | null, unit: MassUnit): Draft {
     ranges,
     segments,
     dailyWeight: scan === null,
+    bp: { systolic: "", diastolic: "", pulse: "" },
   };
 }
 
@@ -213,8 +215,14 @@ function ScanForm({ scan }: { readonly scan: Scan | null }) {
       await updateScan(db, scan.id, value.input, value.segments);
       return scan.id;
     }
+    const systolic = parseWhole(draft.bp.systolic);
+    const diastolic = parseWhole(draft.bp.diastolic);
     return createScan(db, value.input, value.segments, {
       ...(draft.dailyWeight && { dailyWeightDay: draft.when.slice(0, 10) }),
+      ...(systolic !== null &&
+        diastolic !== null && {
+          stationReading: { systolic, diastolic, pulse: parseWhole(draft.bp.pulse) },
+        }),
     });
   });
 
@@ -424,6 +432,22 @@ function ScanForm({ scan }: { readonly scan: Scan | null }) {
           </div>
         </details>
 
+        {!scan && (
+          <fieldset className="grid grid-cols-3 gap-3">
+            <legend className="mb-2 text-lg font-semibold">{t("scanForm.stationBp")}</legend>
+            {(["systolic", "diastolic", "pulse"] as const).map((key) => (
+              <NumberInput
+                key={key}
+                label={t(`bp.${key}`)}
+                value={draft.bp[key]}
+                error={errorField === key ? t("scanForm.invalid") : undefined}
+                onChange={(v) => {
+                  setDraft((d) => ({ ...d, bp: { ...d.bp, [key]: v } }));
+                }}
+              />
+            ))}
+          </fieldset>
+        )}
         <TextField
           label={t("scanForm.note")}
           value={draft.note}
