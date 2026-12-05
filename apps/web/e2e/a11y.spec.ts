@@ -12,6 +12,7 @@ const PAGES = [
   "/body/scans",
   "/body/scans/new",
   "/body/bp",
+  "/body/tape",
   "/settings",
   "/no-such-page",
 ];

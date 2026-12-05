@@ -10,6 +10,7 @@ import {
   listExercises,
   listReadings,
   listScans,
+  listTapeDays,
   listWorkoutSummaries,
   listTemplates,
   type Db,
@@ -122,6 +123,13 @@ export function useReadings() {
   return useQuery({
     queryKey: [DATA_KEY, "blood-pressure"],
     queryFn: async () => listReadings(await getDb()),
+  });
+}
+
+export function useTapeDays() {
+  return useQuery({
+    queryKey: [DATA_KEY, "tape"],
+    queryFn: async () => listTapeDays(await getDb()),
   });
 }
 
