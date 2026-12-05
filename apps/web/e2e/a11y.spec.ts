@@ -9,6 +9,8 @@ const PAGES = [
   "/workout",
   "/history",
   "/body",
+  "/body/scans",
+  "/body/scans/new",
   "/settings",
   "/no-such-page",
 ];

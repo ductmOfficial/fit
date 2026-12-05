@@ -12,3 +12,4 @@ export * from "./body";
 export * from "./backup";
 export * from "./sync";
 export * from "./demo";
+export * from "./scans";

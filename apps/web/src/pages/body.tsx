@@ -4,6 +4,7 @@ import { Button, TextField } from "@ductmofficial/sen-ui";
 import { XIcon } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 
+import { BodyNav } from "../components/body-nav";
 import { LineChart } from "../components/line-chart";
 import { NumberInput } from "../components/number-input";
 import { useBodyWeights, useDbMutation, useSettings } from "../db/queries";
@@ -62,6 +63,7 @@ export function BodyPage() {
 
   return (
     <section aria-labelledby="body-title" className="flex flex-col gap-5">
+      <BodyNav />
       <div className="flex flex-col gap-1">
         <h1 id="body-title" className="text-2xl font-semibold">
           {t("body.title")}

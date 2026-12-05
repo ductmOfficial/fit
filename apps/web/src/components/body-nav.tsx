@@ -1,0 +1,31 @@
+import { Link } from "@tanstack/react-router";
+
+import type { MessageKey } from "../i18n/messages";
+import { useT } from "../i18n/translate";
+
+const SECTIONS: readonly { to: "/body" | "/body/scans"; label: MessageKey }[] = [
+  { to: "/body", label: "bodyNav.weight" },
+  { to: "/body/scans", label: "bodyNav.scans" },
+];
+
+/** Links between the sections of the Body page. */
+export function BodyNav() {
+  const t = useT();
+  return (
+    <nav aria-label={t("bodyNav.label")} className="-mx-1 overflow-x-auto">
+      <ul className="flex gap-1">
+        {SECTIONS.map(({ to, label }) => (
+          <li key={to}>
+            <Link
+              to={to}
+              activeOptions={{ exact: to === "/body" }}
+              className="inline-flex min-h-11 items-center rounded-sen-full px-4 text-sen-sm text-sen-fg-muted no-underline hover:bg-sen-surface-hover data-[status=active]:bg-sen-surface data-[status=active]:font-semibold data-[status=active]:text-sen-fg"
+            >
+              {t(label)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

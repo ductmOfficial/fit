@@ -2,11 +2,13 @@ import {
   exerciseSessions,
   getActiveWorkout,
   getExercise,
+  getScan,
   getSettings,
   getTemplate,
   getWorkout,
   listBodyWeights,
   listExercises,
+  listScans,
   listWorkoutSummaries,
   listTemplates,
   type Db,
@@ -98,6 +100,20 @@ export function useBodyWeights() {
   return useQuery({
     queryKey: [DATA_KEY, "body-weights"],
     queryFn: async () => listBodyWeights(await getDb()),
+  });
+}
+
+export function useScans() {
+  return useQuery({
+    queryKey: [DATA_KEY, "scans"],
+    queryFn: async () => listScans(await getDb()),
+  });
+}
+
+export function useScan(id: string) {
+  return useQuery({
+    queryKey: [DATA_KEY, "scan", id],
+    queryFn: async () => (await getScan(await getDb(), id)) ?? null,
   });
 }
 
