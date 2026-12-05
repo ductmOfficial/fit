@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { builtinExerciseId } from "./builtin-exercises";
 import type { Db } from "./client";
-import { listWorkoutSummaries } from "./history";
+import { listWorkoutSummaries, regionSets } from "./history";
 import { createTemplate } from "./templates";
 import { memoryDb } from "./test-utils";
 import {
@@ -70,5 +70,23 @@ describe("listWorkoutSummaries", () => {
         volume: 1_000_000,
       },
     ]);
+  });
+});
+
+describe("regionSets", () => {
+  it("weights done working sets by region, secondary regions at half", async () => {
+    const id = await startWorkout(db, { now: new Date("2026-11-24T07:00:00Z") });
+    await addExerciseToWorkout(db, id, builtinExerciseId("bench-press"));
+    await addExerciseToWorkout(db, id, builtinExerciseId("leg-curl"));
+    const sets = (await getWorkout(db, id))?.exercises.flatMap((e) => e.sets) ?? [];
+    const [warmup, ...rest] = sets;
+    if (!warmup) throw new Error("no sets");
+    await updateSet(db, warmup.id, { kind: "warmup", done: true });
+    for (const set of rest.slice(0, 3)) await updateSet(db, set.id, { done: true });
+    const result = await regionSets(db);
+    expect(result).toHaveLength(3);
+    expect(result.map((s) => s.weights)).toContainEqual({ trunk: 1, arms: 0.5 });
+    expect(result.map((s) => s.weights)).toContainEqual({ legs: 1 });
+    expect(result[0]?.at).toEqual(new Date("2026-11-24T07:00:00Z"));
   });
 });

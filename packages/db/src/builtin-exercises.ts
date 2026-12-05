@@ -1,3 +1,5 @@
+import { regionWeights, type RegionWeights } from "@fit/core";
+
 import type { Equipment, ExerciseKind, MuscleGroup } from "./schema";
 
 export interface BuiltinExercise {
@@ -118,4 +120,38 @@ const byKey = new Map(BUILTIN_EXERCISES.map((e) => [e.key, e]));
 /** The built-in entry for a key, or undefined for custom exercises and unknown keys. */
 export function findBuiltinExercise(key: string | null): BuiltinExercise | undefined {
   return key === null ? undefined : byKey.get(key);
+}
+
+/**
+ * Secondary regions of built-in exercises, counted at half a set (SPEC §13.4). The primary region
+ * comes from the muscle group.
+ */
+const SECONDARY_REGIONS: Readonly<Record<string, RegionWeights>> = {
+  "bench-press": { arms: 0.5 },
+  "incline-bench-press": { arms: 0.5 },
+  "dumbbell-bench-press": { arms: 0.5 },
+  "dumbbell-incline-press": { arms: 0.5 },
+  "chest-press-machine": { arms: 0.5 },
+  "push-up": { arms: 0.5 },
+  "overhead-press": { arms: 0.5 },
+  "dumbbell-shoulder-press": { arms: 0.5 },
+  dip: { trunk: 0.5 },
+  "barbell-row": { arms: 0.5 },
+  "dumbbell-row": { arms: 0.5 },
+  "lat-pulldown": { arms: 0.5 },
+  "seated-cable-row": { arms: 0.5 },
+  "pull-up": { arms: 0.5 },
+  "chin-up": { arms: 0.5 },
+  deadlift: { legs: 0.5 },
+  "romanian-deadlift": { trunk: 0.5 },
+  "kettlebell-swing": { trunk: 0.5 },
+};
+
+/** Region weights of an exercise: built-ins add their secondary regions. */
+export function exerciseRegionWeights(exercise: {
+  readonly builtinKey: string | null;
+  readonly muscleGroup: string;
+}): RegionWeights {
+  const secondary = exercise.builtinKey ? SECONDARY_REGIONS[exercise.builtinKey] : undefined;
+  return regionWeights(exercise.muscleGroup, secondary);
 }
