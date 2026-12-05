@@ -14,3 +14,4 @@ export * from "./sync";
 export * from "./demo";
 export * from "./scans";
 export * from "./blood-pressure";
+export * from "./tape";

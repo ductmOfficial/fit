@@ -3,10 +3,14 @@ import { Link } from "@tanstack/react-router";
 import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
 
-const SECTIONS: readonly { to: "/body" | "/body/scans" | "/body/bp"; label: MessageKey }[] = [
+const SECTIONS: readonly {
+  to: "/body" | "/body/scans" | "/body/bp" | "/body/tape";
+  label: MessageKey;
+}[] = [
   { to: "/body", label: "bodyNav.weight" },
   { to: "/body/scans", label: "bodyNav.scans" },
   { to: "/body/bp", label: "bodyNav.bp" },
+  { to: "/body/tape", label: "bodyNav.tape" },
 ];
 
 /** Links between the sections of the Body page. */
