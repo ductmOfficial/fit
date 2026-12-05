@@ -12,6 +12,7 @@ import {
   listScans,
   listTapeDays,
   listWorkoutSummaries,
+  regionSets,
   listTemplates,
   type Db,
 } from "@fit/db";
@@ -130,6 +131,13 @@ export function useTapeDays() {
   return useQuery({
     queryKey: [DATA_KEY, "tape"],
     queryFn: async () => listTapeDays(await getDb()),
+  });
+}
+
+export function useRegionSets() {
+  return useQuery({
+    queryKey: [DATA_KEY, "region-sets"],
+    queryFn: async () => regionSets(await getDb()),
   });
 }
 

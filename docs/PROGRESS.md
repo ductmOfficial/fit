@@ -72,7 +72,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 2   | Body composition reports                          | `feat/body-scans`            | ✅     |
 | 3   | Blood pressure log                                | `feat/blood-pressure`        | ✅     |
 | 4   | Tape measurements                                 | `feat/tape-measurements`     | ✅     |
-| 5   | Training by body region                           | `feat/region-training`       | ⬜     |
+| 5   | Training by body region                           | `feat/region-training`       | ✅     |
 | 6   | Measurement reminders                             | `feat/measurement-reminders` | ⬜     |
 
 ## Decisions

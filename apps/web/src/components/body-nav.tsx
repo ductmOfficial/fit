@@ -4,13 +4,14 @@ import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
 
 const SECTIONS: readonly {
-  to: "/body" | "/body/scans" | "/body/bp" | "/body/tape";
+  to: "/body" | "/body/scans" | "/body/bp" | "/body/tape" | "/body/regions";
   label: MessageKey;
 }[] = [
   { to: "/body", label: "bodyNav.weight" },
   { to: "/body/scans", label: "bodyNav.scans" },
   { to: "/body/bp", label: "bodyNav.bp" },
   { to: "/body/tape", label: "bodyNav.tape" },
+  { to: "/body/regions", label: "bodyNav.regions" },
 ];
 
 /** Links between the sections of the Body page. */

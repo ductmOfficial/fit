@@ -1,8 +1,9 @@
-import { totalVolume } from "@fit/core";
+import { totalVolume, type WeightedSet } from "@fit/core";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 
+import { exerciseRegionWeights } from "./builtin-exercises";
 import type { DbOrTx } from "./client";
-import { setEntry, workout, workoutExercise, workoutTemplate } from "./schema";
+import { exercise, setEntry, workout, workoutExercise, workoutTemplate } from "./schema";
 
 export interface WorkoutSummary {
   readonly id: string;
@@ -59,4 +60,22 @@ export async function listWorkoutSummaries(db: DbOrTx): Promise<WorkoutSummary[]
       volume: totalVolume(mine),
     };
   });
+}
+
+/** Done working sets of workouts that are not deleted, with their exercise's region weights. */
+export async function regionSets(db: DbOrTx): Promise<WeightedSet[]> {
+  const rows = await db
+    .select({
+      at: workout.startedAt,
+      builtinKey: exercise.builtinKey,
+      muscleGroup: exercise.muscleGroup,
+    })
+    .from(setEntry)
+    .innerJoin(workoutExercise, eq(workoutExercise.id, setEntry.workoutExerciseId))
+    .innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
+    .innerJoin(exercise, eq(exercise.id, workoutExercise.exerciseId))
+    .where(
+      and(isNull(workout.deletedAt), isNotNull(setEntry.doneAt), eq(setEntry.kind, "working")),
+    );
+  return rows.map((r) => ({ at: r.at, weights: exerciseRegionWeights(r) }));
 }
