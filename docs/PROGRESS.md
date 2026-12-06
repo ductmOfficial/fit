@@ -78,6 +78,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 8   | Desktop layout: sidebar, dashboard grid, side column | `feat/desktop-layout`        | ✅     |
 | 9   | Fitness look: lime accent, hero, icons, report pages | `feat/fitness-look`          | ✅     |
 | 10  | Fitness look on every other page                     | `feat/fitness-pages`         | ✅     |
+| 11  | Count a new best once within a workout               | `fix/records-within-workout` | ✅     |
 
 ## Decisions
 
@@ -110,7 +111,8 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 
 ## Issues
 
-| Date       | Issue                                                               | Fix                                                                                           |
-| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 2026-11-29 | Finishing a workout left the app on an empty workout page           | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync` |
-| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                     |
+| Date       | Issue                                                               | Fix                                                                                                     |
+| ---------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Finishing a workout left the app on an empty workout page           | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync`           |
+| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                               |
+| 2026-12-06 | Every set that repeated a new best was flagged as a record          | Sets were compared with earlier sessions only; `sessionRecords` also counts earlier sets of the workout |

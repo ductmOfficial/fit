@@ -1,4 +1,4 @@
-import { displayMass, recordsBeaten, type MassUnit, type Records } from "@fit/core";
+import { displayMass, type MassUnit } from "@fit/core";
 import type { SetEntry } from "@fit/db";
 import { CheckIcon, MinusIcon, PlusIcon, TrophyIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -12,8 +12,8 @@ export interface SetRowProps {
   /** 1-based number among sets of the same kind. */
   readonly number: number;
   readonly unit: MassUnit;
-  /** Records from earlier sessions; a done set that beats one shows a trophy. */
-  readonly recordsBefore: Records;
+  /** A done set that set a record for the exercise shows a trophy. */
+  readonly record: boolean;
   readonly onStep: (field: "weightG" | "reps", direction: 1 | -1) => void;
   readonly onToggleDone: () => void;
   readonly onEdit: () => void;
@@ -27,7 +27,7 @@ export function SetRow({
   set,
   number,
   unit,
-  recordsBefore,
+  record: isRecord,
   onStep,
   onToggleDone,
   onEdit,
@@ -37,7 +37,7 @@ export function SetRow({
   const done = set.doneAt !== null;
   const warmup = set.kind === "warmup";
   const load = formatLoad(set.weightG, unit, locale);
-  const record = done && recordsBeaten(set, recordsBefore).length > 0;
+  const record = done && isRecord;
   return (
     <li
       aria-label={warmup ? t("set.warmupLabel", { number }) : t("set.label", { number })}

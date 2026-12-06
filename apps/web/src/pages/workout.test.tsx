@@ -290,5 +290,14 @@ describe("records", () => {
     await within(set2).findByRole("button", { name: /Load 102.5 kg/ });
     await user.click(within(set2).getByRole("button", { name: "Set 2 done" }));
     expect(await within(set2).findByRole("img", { name: "New record" })).toBeVisible();
+
+    // Repeating the new best in the same workout is not a second record.
+    const set3 = screen.getByRole("listitem", { name: "Set 3" });
+    await user.click(within(set3).getByRole("button", { name: "More load, set 3" }));
+    await within(set3).findByRole("button", { name: /Load 102.5 kg/ });
+    await user.click(within(set3).getByRole("button", { name: "Set 3 done" }));
+    await within(set3).findByRole("button", { name: "Set 3 done", pressed: true });
+    expect(within(set3).queryByRole("img", { name: "New record" })).toBeNull();
+    expect(within(set2).getByRole("img", { name: "New record" })).toBeVisible();
   });
 });

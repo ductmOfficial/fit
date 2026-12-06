@@ -124,6 +124,31 @@ describe("history", () => {
     expect(await screen.findByText("No finished workouts yet.")).toBeVisible();
   });
 
+  it("counts a new best once, not on every set that repeats it", async () => {
+    await session("2026-11-20", [[100, 5]]);
+    await session("2026-11-29", [
+      [105, 5],
+      [105, 5],
+      [105, 4],
+      [107.5, 1],
+    ]);
+    const user = userEvent.setup();
+    await renderAt("/history");
+    await user.click(await screen.findByRole("link", { name: /Sun, Nov 29/ }));
+
+    const bench = await screen.findByRole("article", { name: "Bench press" });
+    const rows = within(bench)
+      .getAllByRole("listitem")
+      .map((li) => li.textContent);
+    expect(rows).toEqual([
+      "1105 kg × 5New record",
+      "2105 kg × 5",
+      "3105 kg × 4",
+      "4107.5 kg × 1New record",
+    ]);
+    expect(screen.getByText("Records").nextSibling).toHaveTextContent("2");
+  });
+
   it("says when a workout no longer exists", async () => {
     await renderAt("/history/gone");
     expect(await screen.findByRole("alert")).toHaveTextContent("This workout no longer exists.");
