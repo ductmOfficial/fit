@@ -25,7 +25,7 @@ export function BodyNav() {
             <Link
               to={to}
               activeOptions={{ exact: to === "/body" }}
-              className="inline-flex min-h-11 items-center rounded-sen-full px-4 text-sen-sm text-sen-fg-muted no-underline hover:bg-sen-surface-hover data-[status=active]:bg-sen-surface data-[status=active]:font-semibold data-[status=active]:text-sen-fg"
+              className="inline-flex min-h-11 items-center rounded-sen-full px-4 text-sen-sm whitespace-nowrap text-sen-fg-muted no-underline hover:bg-sen-surface-hover data-[status=active]:bg-sen-surface data-[status=active]:font-semibold data-[status=active]:text-sen-fg"
             >
               {t(label)}
             </Link>

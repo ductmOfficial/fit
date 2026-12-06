@@ -12,24 +12,30 @@ function percent(share: number): string {
 export type MetricsLink = "/body" | "/body/scans" | "/body/bp" | "/body/tape" | "/body/regions";
 
 /** A titled block of the metrics page, with a link to the page behind it. */
+/** A card on the page: a step above the page, hairline border, no shadow. */
+export const CARD = "rounded-xl border border-[var(--fit-line)] bg-[var(--fit-card)]";
+
 export function MetricsCard({
   id,
   title,
   link,
+  className = "",
   children,
 }: {
   readonly id: string;
   readonly title: string;
   readonly link?: { readonly to: MetricsLink; readonly label: string };
+  /** Grid placement on the metrics page. */
+  readonly className?: string;
   readonly children: ReactNode;
 }) {
   return (
     <section
       aria-labelledby={id}
-      className="flex min-w-0 flex-col gap-3 rounded-sen-lg border border-sen-border-subtle p-4"
+      className={`flex min-w-0 flex-col gap-3 p-4 md:p-5 ${CARD} ${className}`}
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id={id} className="text-lg font-semibold">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <h2 id={id} className="text-base font-semibold">
           {title}
         </h2>
         {link && (
@@ -47,7 +53,7 @@ export function MetricsCard({
   );
 }
 
-/** A small trend line with a dot on the latest value; decoration only, the numbers sit beside it. */
+/** A small trend line over a faint area; decoration only, the numbers sit beside it. */
 export function Sparkline({ values }: { readonly values: readonly number[] }) {
   if (values.length < 2) return null;
   const min = Math.min(...values);
@@ -55,13 +61,22 @@ export function Sparkline({ values }: { readonly values: readonly number[] }) {
   const span = max - min || 1;
   const points = values.map((v, i) => [
     2 + (i * 96) / (values.length - 1),
-    4 + (1 - (v - min) / span) * 20,
+    4 + (1 - (v - min) / span) * 30,
   ]);
+  const line = points.map((p) => p.join(",")).join(" ");
+  const first = points[0] ?? [0, 0];
   const last = points.at(-1) ?? [0, 0];
+  const area = `M${String(first[0])},40 L${line.replaceAll(" ", " L")} L${String(last[0])},40 Z`;
   return (
-    <svg viewBox="0 0 100 28" className="h-7 w-full" aria-hidden="true" preserveAspectRatio="none">
+    <svg
+      viewBox="0 0 100 40"
+      className="h-10 w-full xl:h-12"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+    >
+      <path d={area} fill="var(--fit-chart-line)" fillOpacity={0.1} />
       <polyline
-        points={points.map((p) => p.join(",")).join(" ")}
+        points={line}
         fill="none"
         stroke="var(--fit-chart-line)"
         strokeWidth={2}
@@ -69,7 +84,6 @@ export function Sparkline({ values }: { readonly values: readonly number[] }) {
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
-      <circle cx={last[0]} cy={last[1]} r={3} fill="var(--fit-chart-line)" />
     </svg>
   );
 }
@@ -97,11 +111,13 @@ export function KpiTile({
   readonly trend: readonly number[];
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-sen-md bg-sen-surface p-3">
+    <div className={`flex min-w-0 flex-col gap-0.5 px-4 py-3 md:px-5 md:py-4 ${CARD}`}>
       <dt className="text-sen-sm text-sen-fg-muted">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="text-2xl font-semibold tracking-tight tabular-nums @4xl:text-[2rem]">
+        {value}
+      </dd>
       {change && <dd className={`text-sen-sm ${TONE_CLASS[tone]}`}>{change}</dd>}
-      <dd>
+      <dd className="mt-2">
         <Sparkline values={trend} />
       </dd>
     </div>
@@ -149,7 +165,7 @@ export function CompositionBars({
           >
             <span className="text-sen-fg-muted">{r.label}</span>
             <span className="sr-only">{r.srText}</span>
-            <span aria-hidden="true" className="flex h-6 gap-0.5 tabular-nums">
+            <span aria-hidden="true" className="flex h-7 gap-0.5 tabular-nums">
               <span
                 className="flex items-center overflow-hidden rounded-l-sen-md bg-[var(--fit-lean)] pl-2 whitespace-nowrap text-white"
                 style={{ width: percent(r.leanG / max) }}
@@ -188,7 +204,8 @@ export interface RangeRow {
 /** Where each value sits on the device's normal range, with the earlier report as a grey dot. */
 export function RangeTracks({ rows }: { readonly rows: readonly RangeRow[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    // Sized by the card, not the screen: three columns only when the card is wide.
+    <ul className="@container flex flex-col gap-3">
       {rows.map((r) => {
         const at = (v: number) => percent((v - r.min) / (r.max - r.min));
         const low = r.low ?? r.min;
@@ -197,10 +214,10 @@ export function RangeTracks({ rows }: { readonly rows: readonly RangeRow[] }) {
         return (
           <li
             key={r.key}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sen-sm sm:grid-cols-[9rem_minmax(0,1fr)_9.5rem]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sen-sm @lg:grid-cols-[9rem_minmax(0,1fr)_10.5rem]"
           >
             <span>{r.label}</span>
-            <span className="relative order-last col-span-2 h-2.5 rounded-sen-full bg-sen-surface sm:order-none sm:col-span-1">
+            <span className="relative order-last col-span-2 h-2.5 rounded-sen-full bg-sen-surface @lg:order-none @lg:col-span-1">
               <span
                 className="absolute inset-y-0 rounded-sen-full bg-[var(--fit-band)]"
                 style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }}
@@ -212,7 +229,7 @@ export function RangeTracks({ rows }: { readonly rows: readonly RangeRow[] }) {
                 />
               )}
               <span
-                className={`absolute -top-1 size-4.5 -translate-x-1/2 rounded-sen-full border-2 border-sen-bg ${ok ? "bg-[var(--fit-good)]" : "bg-[var(--fit-warn)]"}`}
+                className={`absolute -top-1 size-4.5 -translate-x-1/2 rounded-sen-full border-2 border-[var(--fit-card)] ${ok ? "bg-[var(--fit-good)]" : "bg-[var(--fit-warn)]"}`}
                 style={{ left: at(r.value) }}
               />
             </span>

@@ -59,6 +59,24 @@ Goals:
 6. **Body metrics**: quick entry and chart; the metrics overview (§13.6) is the first page.
 7. **Settings**: unit (kg/lb), load step, default rest, language, theme, backup/restore, **Sync** (turn on, show the recovery code once, join a device, status, "Sync now").
 
+### Layout and style
+
+| Width        | Navigation              | Content                                                                          |
+| ------------ | ----------------------- | -------------------------------------------------------------------------------- |
+| Under 768 px | Bottom bar, thumb reach | One column                                                                       |
+| 768–1279 px  | Top bar                 | Metrics in two columns                                                           |
+| 1280 px up   | Sidebar, 240 px, sticky | Metrics main column plus a 320 px side column, up to 1536 px; other pages 896 px |
+
+The metrics rows follow the width of the main column, not the screen: one column under 672 px, two
+from 672 px, weighted side by side from 896 px.
+
+Sen UI's system font and neutrals. Cards sit one step above the page (`--fit-page`, `--fit-card`,
+`--fit-line`): 12 px corners, 1 px hairline, no shadow, 20 px padding, 24 px between cards on a
+desktop. Type: page title 28/600, headline numbers 32/600 with tabular digits, card titles 16/600,
+body 14, notes 13 muted. Colour carries meaning only: blue for data and lean mass, orange for fat
+and out of range, green for good or reached, red for lean mass lost. One primary button a page;
+targets stay 44 px on every screen.
+
 ## 5. Data model
 
 Measurements are integers in the smallest unit: load in grams, distance in metres, time in seconds, lengths in millimetres. RPE is stored ×10 (8.5 → 85).
@@ -247,7 +265,9 @@ Settings; Metrics stays marked on every `/body` page. Top to bottom, every block
 device's data and linking to its detail page:
 
 1. Title with the number and span of reports, "Add a report", links to the body sections, and a chip
-   per measurement saying when it is due.
+   per measurement saying when it is due. When the main column is wide enough the blocks below
+   share rows by weight (composition and goals 7 : ranges 5, then regions 4 : blood pressure 5 :
+   tape 3), so a block without data leaves no hole.
 2. Four tiles for weight, fat mass, skeletal muscle and body fat, each with its change since the
    first report and a sparkline. A muscle change under 1 kg reads as within the scale's error.
 3. Weight split into lean and fat, one bar per report (last four), with the change since the first.
@@ -258,6 +278,10 @@ device's data and linking to its detail page:
    normal range when they start above it. The pace per week comes from the first and latest
    reports; the estimate follows fat until it is in range, then the target weight.
 7. The latest tape day with the waist-to-hip ratio.
+
+From 1280 px a side column, sticky on scroll, replaces the chips: what is due as a list, and quick
+entry for today's weight (it replaces a weight already saved today) and a home blood pressure
+reading taken now. Each entry shows what it saved and the page updates at once.
 
 With no report the page invites the first one (and the demo). Blocks appear together once every
 query has settled, and a block without data is left out.
@@ -276,3 +300,4 @@ demo and tests use made-up numbers only; the app gives no diagnosis and no nutri
 | 5   | `feat/region-training`       | Region weights, sets per region, comparison by report interval |
 | 6   | `feat/measurement-reminders` | Due status, `.ics`, reminder settings                          |
 | 7   | `feat/metrics-home`          | Metrics overview as the first page, sample body data in demo   |
+| 8   | `feat/desktop-layout`        | Sidebar, dashboard grid and side column from 1280 px, cards    |

@@ -17,8 +17,10 @@ import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
 import { BodyNav } from "../components/body-nav";
+import { QuickPressure, QuickWeight } from "../components/quick-entry";
 import {
   BpScatter,
+  CARD,
   CompositionBars,
   DeltaBars,
   GoalBars,
@@ -94,7 +96,11 @@ function dueText(t: T, status: DueStatus): string {
   return t("reminders.dueIn", { days: daysLeft });
 }
 
-function DueChips() {
+/**
+ * What is due to measure: chips under the title, or a list in the side column on a desktop.
+ * Both are drawn and CSS shows one, so the page never reflows on resize.
+ */
+function Due({ variant }: { readonly variant: "chips" | "list" }) {
   const t = useT();
   const now = useNow(60_000);
   const last = useLastMeasured();
@@ -109,22 +115,64 @@ function DueChips() {
     intervals,
     now,
   );
-  return (
-    <ul aria-label={t("reminders.title")} className="flex flex-wrap gap-2">
-      {statuses.map((s) => {
-        const due = s.daysLeft === null || s.daysLeft <= 0;
-        return (
+  const isDue = (s: DueStatus) => s.daysLeft === null || s.daysLeft <= 0;
+  if (variant === "chips") {
+    return (
+      <ul aria-label={t("reminders.title")} className="flex flex-wrap gap-2 xl:hidden">
+        {statuses.map((s) => (
           <li key={s.measurement}>
             <Link
               to={DUE_PAGES[s.measurement]}
-              className={`inline-flex min-h-9 items-center rounded-sen-md px-3 text-sen-sm no-underline hover:underline ${due ? "bg-[var(--fit-warn-bg)] text-[var(--fit-warn-text)]" : "bg-sen-surface text-sen-fg-muted"}`}
+              className={`inline-flex min-h-9 items-center rounded-sen-full px-3 text-sen-sm no-underline hover:underline ${isDue(s) ? "bg-[var(--fit-warn-bg)] text-[var(--fit-warn-text)]" : "bg-sen-surface text-sen-fg-muted"}`}
             >
               {t(DUE_NAMES[s.measurement])} · {dueText(t, s)}
             </Link>
           </li>
-        );
-      })}
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <ul className="flex flex-col">
+      {statuses.map((s) => (
+        <li key={s.measurement} className="border-t border-[var(--fit-line)] first:border-t-0">
+          <Link
+            to={DUE_PAGES[s.measurement]}
+            className="flex min-h-12 items-center justify-between gap-3 text-sen-fg no-underline hover:underline"
+          >
+            <span>
+              {t(DUE_NAMES[s.measurement])}
+              <span className="sr-only"> · </span>
+            </span>
+            <span
+              className={`rounded-sen-full px-2.5 py-0.5 text-sen-sm ${isDue(s) ? "bg-[var(--fit-warn-bg)] text-[var(--fit-warn-text)]" : "text-sen-fg-muted"}`}
+            >
+              {dueText(t, s)}
+            </span>
+          </Link>
+        </li>
+      ))}
     </ul>
+  );
+}
+
+/** The side column on a desktop: what to measure next, and the two quick entries. */
+function SideColumn() {
+  const t = useT();
+  return (
+    <aside
+      aria-label={t("metrics.side")}
+      className="hidden w-80 shrink-0 flex-col gap-6 xl:sticky xl:top-6 xl:flex"
+    >
+      <MetricsCard id="metrics-due" title={t("reminders.title")}>
+        <Due variant="list" />
+      </MetricsCard>
+      <MetricsCard id="metrics-quick" title={t("metrics.quick")}>
+        <QuickWeight />
+        <div className="border-t border-[var(--fit-line)]" />
+        <QuickPressure />
+      </MetricsCard>
+    </aside>
   );
 }
 
@@ -178,7 +226,7 @@ function Kpis({ scans, unit }: { readonly scans: readonly Scan[]; readonly unit:
     Math.abs(change) < SMM_NOISE_G ? "neutral" : change > 0 ? "good" : "bad";
 
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4 @xl:gap-4 @4xl:gap-6">
       {tile("weightG", towardsTarget)}
       {tile("fatMassG", down)}
       {tile("smmG", muscle, t("metrics.noise"))}
@@ -242,7 +290,15 @@ function Composition({
   );
 }
 
-function Ranges({ scans, unit }: { readonly scans: readonly Scan[]; readonly unit: MassUnit }) {
+function Ranges({
+  scans,
+  unit,
+  className,
+}: {
+  readonly scans: readonly Scan[];
+  readonly unit: MassUnit;
+  readonly className: string;
+}) {
   const t = useT();
   const { locale } = usePreferences();
   const latest = scans.at(-1);
@@ -278,6 +334,7 @@ function Ranges({ scans, unit }: { readonly scans: readonly Scan[]; readonly uni
       id="metrics-ranges"
       title={t("metrics.ranges", { date: formatDate(latest.measuredAt, locale) })}
       link={{ to: "/body/scans", label: t("metrics.details") }}
+      className={className}
     >
       <div className="flex flex-wrap gap-4 text-sen-sm text-sen-fg-muted">
         <span className="flex items-center gap-1.5">
@@ -296,7 +353,15 @@ function Ranges({ scans, unit }: { readonly scans: readonly Scan[]; readonly uni
   );
 }
 
-function Regions({ scans, unit }: { readonly scans: readonly Scan[]; readonly unit: MassUnit }) {
+function Regions({
+  scans,
+  unit,
+  className,
+}: {
+  readonly scans: readonly Scan[];
+  readonly unit: MassUnit;
+  readonly className: string;
+}) {
   const t = useT();
   const { locale } = usePreferences();
   const withRegions = scans.filter((s) => s.segments.some((seg) => seg.leanG !== null));
@@ -321,6 +386,7 @@ function Regions({ scans, unit }: { readonly scans: readonly Scan[]; readonly un
   return (
     <MetricsCard
       id="metrics-regions"
+      className={className}
       title={t("metrics.regions")}
       link={{ to: "/body/regions", label: t("bodyNav.regions") }}
     >
@@ -336,7 +402,13 @@ function Regions({ scans, unit }: { readonly scans: readonly Scan[]; readonly un
   );
 }
 
-function BloodPressureBlock({ readings }: { readonly readings: readonly BloodPressure[] }) {
+function BloodPressureBlock({
+  readings,
+  className,
+}: {
+  readonly readings: readonly BloodPressure[];
+  readonly className: string;
+}) {
   const t = useT();
   const { locale } = usePreferences();
   if (readings.length === 0) return null;
@@ -347,6 +419,7 @@ function BloodPressureBlock({ readings }: { readonly readings: readonly BloodPre
   return (
     <MetricsCard
       id="metrics-bp"
+      className={className}
       title={t("metrics.bp")}
       link={{ to: "/body/bp", label: t("bodyNav.bp") }}
     >
@@ -492,34 +565,81 @@ const TAPE_SHORT: Readonly<Partial<Record<(typeof TAPE_KINDS)[number], MessageKe
   chest: "metrics.tape.chest",
 };
 
-function Tape({ days }: { readonly days: readonly TapeDay[] }) {
+function Tape({
+  days,
+  className,
+}: {
+  readonly days: readonly TapeDay[];
+  readonly className: string;
+}) {
   const t = useT();
   const { locale } = usePreferences();
   const latest = days.at(-1);
   if (!latest) return null;
   const cm = (mm: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mm / 10);
-  const parts = (Object.keys(TAPE_SHORT) as (keyof typeof TAPE_SHORT)[]).flatMap((kind) => {
+  const stats = (Object.keys(TAPE_SHORT) as (keyof typeof TAPE_SHORT)[]).flatMap((kind) => {
     const value = latest.values[kind];
     const label = TAPE_SHORT[kind];
-    return value === undefined || !label ? [] : [`${t(label)} ${cm(value)} cm`];
+    return value === undefined || !label
+      ? []
+      : [{ key: kind, label: t(label), value: `${cm(value)} cm` }];
   });
   const { waist, hip } = latest.values;
   if (waist !== undefined && hip !== undefined) {
-    parts.push(
-      `${t("tape.whr")} ${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(waist / hip)}`,
-    );
+    stats.push({
+      key: "waist",
+      label: t("tape.whr"),
+      value: new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(waist / hip),
+    });
   }
+  const firstWaist = days.find((d) => d.values.waist !== undefined);
+  const waistChange =
+    firstWaist &&
+    firstWaist !== latest &&
+    waist !== undefined &&
+    firstWaist.values.waist !== undefined
+      ? waist - firstWaist.values.waist
+      : null;
   return (
     <MetricsCard
       id="metrics-tape"
       title={t("metrics.tape", { date: formatDate(fromLocalDay(latest.measuredOn), locale) })}
       link={{ to: "/body/tape", label: t("bodyNav.tape") }}
+      className={className}
     >
-      <p className="text-sen-sm">{parts.join(" · ")}</p>
+      <dl className="grid grid-cols-2 gap-3">
+        {stats.map((stat, index) => (
+          <div
+            key={`${stat.key}-${String(index)}`}
+            className="rounded-sen-md bg-sen-surface px-3 py-2"
+          >
+            <dt className="text-sen-sm text-sen-fg-muted">{stat.label}</dt>
+            <dd className="text-xl font-semibold whitespace-nowrap tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {firstWaist && waistChange !== null && waistChange !== 0 && (
+        <p className="text-sen-sm text-sen-fg-muted">
+          {t("metrics.tapeChange", {
+            change: signed(`${cm(Math.abs(waistChange))} cm`, waistChange),
+            date: shortDate(fromLocalDay(firstWaist.measuredOn), locale),
+          })}
+        </p>
+      )}
     </MetricsCard>
   );
 }
+
+/**
+ * A row of blocks, sized by the main column rather than the screen: one column when narrow,
+ * two from 42rem, and weighted side by side from 56rem.
+ */
+const ROW =
+  "grid items-start gap-4 @2xl:grid-cols-2 @2xl:[&>:only-child]:col-span-2 @4xl:flex @4xl:gap-6";
 
 /** The first page: body metrics from the reports, then blood pressure, tape and goals. */
 export function MetricsPage() {
@@ -540,7 +660,10 @@ export function MetricsPage() {
     <section aria-labelledby="metrics-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 id="metrics-title" className="text-2xl font-semibold">
+          <h1
+            id="metrics-title"
+            className="text-2xl font-semibold tracking-tight xl:text-[1.75rem]"
+          >
             {t("metrics.title")}
           </h1>
           {first && latest && (
@@ -557,46 +680,57 @@ export function MetricsPage() {
         </div>
         <Link
           to="/body/scans/new"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sen-md border border-sen-border px-3 font-semibold no-underline hover:bg-sen-surface-hover"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sen-md bg-sen-accent px-4 font-semibold text-sen-on-accent no-underline hover:bg-sen-accent-hover"
         >
           <PlusIcon aria-hidden="true" className="size-5" />
           {t("metrics.add")}
         </Link>
       </div>
-      <BodyNav />
-      <DueChips />
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:gap-6">
+        <div className="@container flex min-w-0 flex-1 flex-col gap-4 xl:gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--fit-line)] pb-3">
+            <BodyNav />
+            <Due variant="chips" />
+          </div>
 
-      {!ready && <p role="status">{t("metrics.loading")}</p>}
-      {ready && scans.length === 0 && (
-        <div className="flex flex-col gap-2 rounded-sen-lg border border-sen-border-subtle p-4">
-          <h2 className="text-lg font-semibold">{t("metrics.emptyTitle")}</h2>
-          <p className="text-sen-fg-muted">{t("metrics.emptyBody")}</p>
-          {!isDemo() && (
-            <p className="text-sen-sm text-sen-fg-muted">
-              {t("demo.invite")}{" "}
-              {/* A full page load: the demo database is chosen when the app starts. */}
-              <a href="/?demo" className="text-sen-accent-text underline">
-                {t("demo.try")}
-              </a>
-            </p>
+          {!ready && <p role="status">{t("metrics.loading")}</p>}
+          {ready && scans.length === 0 && (
+            <div className={`flex flex-col gap-2 p-4 md:p-5 ${CARD}`}>
+              <h2 className="text-lg font-semibold">{t("metrics.emptyTitle")}</h2>
+              <p className="text-sen-fg-muted">{t("metrics.emptyBody")}</p>
+              {!isDemo() && (
+                <p className="text-sen-sm text-sen-fg-muted">
+                  {t("demo.invite")}{" "}
+                  {/* A full page load: the demo database is chosen when the app starts. */}
+                  <a href="/?demo" className="text-sen-accent-text underline">
+                    {t("demo.try")}
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+
+          {ready && (
+            <>
+              <Kpis scans={scans} unit={unit} />
+              {/* Rows share space by weight (7:5, then 4:5:3), so a block without data leaves no hole. */}
+              <div className={ROW}>
+                <div className="flex min-w-0 flex-col gap-4 empty:hidden @4xl:flex-[7_1_0%] @4xl:gap-6">
+                  <Composition scans={scans} unit={unit} />
+                  <Goals scans={scans} unit={unit} />
+                </div>
+                <Ranges scans={scans} unit={unit} className="@4xl:flex-[5_1_0%]" />
+              </div>
+              <div className={ROW}>
+                <Regions scans={scans} unit={unit} className="@4xl:flex-[4_1_0%]" />
+                <BloodPressureBlock readings={readings.data ?? []} className="@4xl:flex-[5_1_0%]" />
+                <Tape days={tape.data ?? []} className="@2xl:col-span-2 @4xl:flex-[3_1_0%]" />
+              </div>
+            </>
           )}
         </div>
-      )}
-
-      {ready && (
-        <>
-          <Kpis scans={scans} unit={unit} />
-          <Composition scans={scans} unit={unit} />
-          <Ranges scans={scans} unit={unit} />
-          {/* A lone card (no segments, or no readings) takes the full row. */}
-          <div className="grid gap-4 md:grid-cols-2 md:[&>:only-child]:col-span-2">
-            <Regions scans={scans} unit={unit} />
-            <BloodPressureBlock readings={readings.data ?? []} />
-          </div>
-          <Goals scans={scans} unit={unit} />
-          <Tape days={tape.data ?? []} />
-        </>
-      )}
+        <SideColumn />
+      </div>
     </section>
   );
 }

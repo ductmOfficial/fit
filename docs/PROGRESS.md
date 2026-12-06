@@ -66,15 +66,16 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 
 ## P5 · Body metrics
 
-| #   | Step                                              | Branch                       | Status |
-| --- | ------------------------------------------------- | ---------------------------- | ------ |
-| 1   | Tables, capture, sync and backup for body metrics | `feat/body-schema`           | ✅     |
-| 2   | Body composition reports                          | `feat/body-scans`            | ✅     |
-| 3   | Blood pressure log                                | `feat/blood-pressure`        | ✅     |
-| 4   | Tape measurements                                 | `feat/tape-measurements`     | ✅     |
-| 5   | Training by body region                           | `feat/region-training`       | ✅     |
-| 6   | Measurement reminders                             | `feat/measurement-reminders` | ✅     |
-| 7   | Metrics overview as the first page                | `feat/metrics-home`          | ✅     |
+| #   | Step                                                 | Branch                       | Status |
+| --- | ---------------------------------------------------- | ---------------------------- | ------ |
+| 1   | Tables, capture, sync and backup for body metrics    | `feat/body-schema`           | ✅     |
+| 2   | Body composition reports                             | `feat/body-scans`            | ✅     |
+| 3   | Blood pressure log                                   | `feat/blood-pressure`        | ✅     |
+| 4   | Tape measurements                                    | `feat/tape-measurements`     | ✅     |
+| 5   | Training by body region                              | `feat/region-training`       | ✅     |
+| 6   | Measurement reminders                                | `feat/measurement-reminders` | ✅     |
+| 7   | Metrics overview as the first page                   | `feat/metrics-home`          | ✅     |
+| 8   | Desktop layout: sidebar, dashboard grid, side column | `feat/desktop-layout`        | ✅     |
 
 ## Decisions
 
@@ -97,6 +98,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | The recovery code is kept on each device | It can be shown again to add a device; it is as secret as the data key and the data already stored there |
 | Route constants instead of inline routes | A route written inside `addChildren([...])` typed every route id as `any`; links and params were unchecked |
 | The app opens on the body metrics | Measurements are where the product starts; Train is one tap away and its page loads on demand |
+| Rows weighted with flex, rows and range rows by container width | A missing block leaves no hole; the side column narrows the main column, so the screen width says too little |
 | Hand-written SVG for the metrics overview too | Sparklines, range tracks and a scatter are a few lines each; the main bundle stays below 500 kB |
 
 ## Issues
