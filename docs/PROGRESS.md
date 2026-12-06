@@ -1,6 +1,6 @@
 # Progress
 
-> Last updated: 2026-12-05
+> Last updated: 2026-12-06
 >
 > Legend: ✅ done · 🔄 in progress · ⬜ not started
 
@@ -76,6 +76,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 6   | Measurement reminders                                | `feat/measurement-reminders` | ✅     |
 | 7   | Metrics overview as the first page                   | `feat/metrics-home`          | ✅     |
 | 8   | Desktop layout: sidebar, dashboard grid, side column | `feat/desktop-layout`        | ✅     |
+| 9   | Fitness look: lime accent, hero, icons, report pages | `feat/fitness-look`          | ✅     |
 
 ## Decisions
 
@@ -100,6 +101,9 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | The app opens on the body metrics | Measurements are where the product starts; Train is one tap away and its page loads on demand |
 | Rows weighted with flex, rows and range rows by container width | A missing block leaves no hole; the side column narrows the main column, so the screen width says too little |
 | Hand-written SVG for the metrics overview too | Sparklines, range tracks and a scatter are a few lines each; the main bundle stays below 500 kB |
+| Lime accent, orange kept for fat | Orange already meant fat and out of range; lime never appears as text on white, a darker green does |
+| Drawn hero art, not a photo | No licence, nothing to download, sharp at every size and readable in both themes |
+| Self-hosted display font | Barlow Condensed from fontsource is precached with the app, so figures look the same offline |
 
 ## Issues
 

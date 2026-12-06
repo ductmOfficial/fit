@@ -17,6 +17,8 @@ test("shows the region comparison once two reports have regional lean mass", asy
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /2026/ })).toBeVisible();
   }
+  // A report's page leads back to the list through its breadcrumb.
+  await page.getByRole("link", { name: "Reports", exact: true }).click();
   await page.getByRole("link", { name: "By region" }).click();
   const interval = page.getByRole("region", { name: "Oct 1, 2026 → Oct 15, 2026" });
   await expect(interval.getByRole("row", { name: /Trunk/ })).toContainText("+0.6 kg");

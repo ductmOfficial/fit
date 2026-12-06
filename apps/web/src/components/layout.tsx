@@ -30,17 +30,27 @@ function isMetricsPath(pathname: string): boolean {
   return pathname === "/" || pathname.startsWith("/body");
 }
 
-/** Pages laid out as a dashboard use the full width; the rest keep a readable column. */
+/** Pages laid out as a dashboard use the full width; forms and the rest keep a readable column. */
 function isWidePath(pathname: string): boolean {
-  return pathname === "/";
+  if (pathname === "/") return true;
+  const report = /^\/body\/scans(?:\/([^/]+))?$/.exec(pathname);
+  return report !== null && report[1] !== "new";
 }
 
 function Logo({ className = "" }: { readonly className?: string }) {
   const t = useT();
   return (
-    <Link to="/" className={`flex items-baseline gap-2 no-underline ${className}`}>
-      <span className="text-2xl font-bold tracking-tight">{t("app.name")}</span>
-      <span className="text-sen-sm text-sen-fg-muted">{t("app.tagline")}</span>
+    <Link to="/" className={`flex items-center gap-2.5 text-sen-fg no-underline ${className}`}>
+      <span
+        aria-hidden="true"
+        className="inline-flex size-9 items-center justify-center rounded-[10px] bg-[var(--fit-hero)] text-[var(--fit-lime)]"
+      >
+        <DumbbellIcon className="size-5" />
+      </span>
+      <span className="flex flex-col">
+        <span className="font-display text-[1.625rem] leading-none font-bold">{t("app.name")}</span>
+        <span className="text-xs text-sen-fg-muted">{t("app.tagline")}</span>
+      </span>
     </Link>
   );
 }
@@ -109,7 +119,7 @@ export function Layout() {
         aria-label={t("nav.label")}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-sen-border-subtle bg-sen-bg pb-[env(safe-area-inset-bottom)] md:static md:order-first md:border-t-0 md:border-b xl:sticky xl:top-0 xl:flex xl:h-dvh xl:w-60 xl:shrink-0 xl:flex-col xl:gap-6 xl:border-r xl:border-b-0 xl:border-[var(--fit-line)] xl:bg-[var(--fit-card)] xl:px-3 xl:py-5"
       >
-        <Logo className="hidden px-3 xl:flex xl:flex-col xl:gap-0.5" />
+        <Logo className="hidden px-3 xl:flex" />
         <ul className="mx-auto grid max-w-5xl grid-cols-5 xl:mx-0 xl:flex xl:max-w-none xl:flex-1 xl:flex-col xl:gap-1">
           {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to} className={to === "/settings" ? "xl:mt-auto" : undefined}>
@@ -121,9 +131,12 @@ export function Layout() {
                     ? "page"
                     : undefined
                 }
-                className="flex min-h-14 flex-col items-center justify-center gap-1 text-sen-sm text-sen-fg-muted no-underline hover:bg-sen-surface-hover aria-[current=page]:font-semibold aria-[current=page]:text-sen-accent-text md:flex-row md:gap-2 xl:min-h-11 xl:justify-start xl:gap-3 xl:rounded-sen-md xl:px-3 xl:text-[0.9375rem] xl:aria-[current=page]:bg-sen-surface xl:aria-[current=page]:text-sen-fg"
+                className="group flex min-h-14 flex-col items-center justify-center gap-1 text-sen-sm text-sen-fg-muted no-underline hover:bg-sen-surface-hover hover:text-sen-fg aria-[current=page]:font-semibold aria-[current=page]:text-[var(--fit-nav-active-fg)] md:flex-row md:gap-2 xl:min-h-11 xl:justify-start xl:gap-3 xl:rounded-sen-md xl:px-3 xl:text-[0.9375rem] xl:aria-[current=page]:bg-[var(--fit-nav-active-bg)]"
               >
-                <Icon aria-hidden="true" className="size-5" />
+                {/* On a phone the current tab's icon sits in a pill, as in most fitness apps. */}
+                <span className="inline-flex rounded-sen-full px-3.5 py-0.5 group-aria-[current=page]:bg-[var(--fit-nav-active-bg)] md:p-0 md:group-aria-[current=page]:bg-transparent">
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
                 {t(label)}
               </Link>
             </li>

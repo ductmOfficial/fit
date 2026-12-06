@@ -195,3 +195,6 @@ must be green before it merges. See [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 ## License
 
 [MIT](LICENSE)
+
+The display font, Barlow Condensed, is bundled from `@fontsource/barlow-condensed` under the
+[SIL Open Font License 1.1](https://openfontlicense.org).

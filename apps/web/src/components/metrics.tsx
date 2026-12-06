@@ -113,7 +113,7 @@ export function KpiTile({
   return (
     <div className={`flex min-w-0 flex-col gap-0.5 px-4 py-3 md:px-5 md:py-4 ${CARD}`}>
       <dt className="text-sen-sm text-sen-fg-muted">{label}</dt>
-      <dd className="text-2xl font-semibold tracking-tight tabular-nums @4xl:text-[2rem]">
+      <dd className="font-display text-[2rem] leading-none font-bold tabular-nums @4xl:text-[2.5rem]">
         {value}
       </dd>
       {change && <dd className={`text-sen-sm ${TONE_CLASS[tone]}`}>{change}</dd>}

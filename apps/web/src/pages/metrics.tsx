@@ -3,8 +3,6 @@ import {
   averageReadings,
   dueStatus,
   goalProgress,
-  rangeStatus,
-  trackDomain,
   weeklyPace,
   weeksToTarget,
   type DueStatus,
@@ -28,23 +26,19 @@ import {
   MetricsCard,
   RangeTracks,
   type MetricsLink,
-  type RangeRow,
   type Tone,
 } from "../components/metrics";
 import { useLastMeasured, useReadings, useScans, useSettings, useTapeDays } from "../db/queries";
 import type { MessageKey } from "../i18n/messages";
-import { useT, type Vars } from "../i18n/translate";
+import { useT } from "../i18n/translate";
 import { fromLocalDay } from "../lib/day";
 import { isDemo } from "../lib/demo";
 import { formatDate, formatNumber } from "../lib/format";
 import { usePreferences, type Locale } from "../lib/preferences";
 import { formatField, formatFieldNumber, scanField, type ScanField } from "../lib/scan-fields";
 import { useNow } from "../lib/use-now";
+import { SMM_NOISE_G, dueText, rangeRows, signed } from "../lib/body-format";
 
-type T = (key: MessageKey, vars?: Vars) => string;
-
-/** Changes in skeletal muscle under this are within a bioimpedance scale's error. */
-const SMM_NOISE_G = 1000;
 /** Fields placed on the range tracks, when the latest report has a value and a range. */
 const RANGED: readonly ScanField["key"][] = [
   "pbfX10",
@@ -78,22 +72,8 @@ const GOAL_FIELDS: Readonly<Record<GoalKind, ScanField["key"]>> = {
   pbf: "pbfX10",
 };
 
-function signed(text: string, value: number): string {
-  return value > 0 ? `+${text}` : value < 0 ? `−${text}` : `±${text}`;
-}
-
 function shortDate(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric" }).format(date);
-}
-
-function dueText(t: T, status: DueStatus): string {
-  const { daysLeft } = status;
-  if (daysLeft === null) return t("reminders.never");
-  if (daysLeft < -1) return t("reminders.overdue", { days: -daysLeft });
-  if (daysLeft === -1) return t("reminders.overdueOne");
-  if (daysLeft === 0) return t("reminders.dueToday");
-  if (daysLeft === 1) return t("reminders.dueTomorrow");
-  return t("reminders.dueIn", { days: daysLeft });
 }
 
 /**
@@ -304,30 +284,7 @@ function Ranges({
   const latest = scans.at(-1);
   const first = scans.length > 1 ? scans[0] : undefined;
   if (!latest) return null;
-  const rows = RANGED.flatMap((key): RangeRow[] => {
-    const value = latest[key];
-    const range = latest.ranges?.[key];
-    const status = rangeStatus(value, range);
-    if (value === null || !range || !status) return [];
-    const previous = first?.[key] ?? null;
-    const field = scanField(key);
-    const { min, max } = trackDomain(previous === null ? [value] : [value, previous], range);
-    return [
-      {
-        key,
-        label: t(field.label),
-        value,
-        previous,
-        low: range.low,
-        high: range.high,
-        min,
-        max,
-        status,
-        valueText: formatField(field, value, unit, locale),
-        statusText: t(`scanDetail.status.${status}`),
-      },
-    ];
-  });
+  const rows = rangeRows(latest, first, RANGED, unit, locale, t);
   if (rows.length === 0) return null;
   return (
     <MetricsCard
