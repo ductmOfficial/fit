@@ -301,10 +301,10 @@ export function ScanDetailPage() {
               <Link
                 to="/body/scans/$scanId"
                 params={{ scanId: earlier.id }}
-                aria-label={`${t("scanDetail.earlier")}: ${formatDate(earlier.measuredAt, locale)}`}
                 className="inline-flex min-h-11 items-center gap-1 px-2 text-sen-sm text-[var(--fit-lime)] no-underline hover:underline"
               >
                 <ChevronLeftIcon aria-hidden="true" className="size-4" />
+                <span className="sr-only">{t("scanDetail.earlier")}: </span>
                 {shortDate(earlier.measuredAt, locale)}
               </Link>
             )}
@@ -312,9 +312,9 @@ export function ScanDetailPage() {
               <Link
                 to="/body/scans/$scanId"
                 params={{ scanId: later.id }}
-                aria-label={`${t("scanDetail.later")}: ${formatDate(later.measuredAt, locale)}`}
                 className="inline-flex min-h-11 items-center gap-1 px-2 text-sen-sm text-[var(--fit-lime)] no-underline hover:underline"
               >
+                <span className="sr-only">{t("scanDetail.later")}: </span>
                 {shortDate(later.measuredAt, locale)}
                 <ChevronRightIcon aria-hidden="true" className="size-4" />
               </Link>

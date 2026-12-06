@@ -51,7 +51,7 @@ export function LibraryList({ exercises, onEdit }: LibraryListProps) {
         {visible.map(({ exercise, name }) => (
           <li
             key={exercise.id}
-            className="relative flex items-center gap-3 px-4 py-3 hover:bg-sen-surface-hover md:px-5"
+            className="relative flex items-center gap-3 px-4 py-3 hover:bg-[var(--fit-row-hover)] md:px-5"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <Link

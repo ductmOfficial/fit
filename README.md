@@ -122,8 +122,11 @@ On machines with little memory, add `--concurrency=2` to Turborepo commands, for
 
 - Unit and component tests run with `pnpm test`. Component tests use a real PGlite database in
   memory, and sync tests run the production handlers in the test process.
+- `pnpm build` fails when the JavaScript grows past its budget: 210 kB gzipped for the first
+  load and 120 kB for any chunk (`apps/web/scripts/check-bundle.ts`).
 - Browser tests serve the production build on port 3801 and run on a desktop and a phone viewport,
-  including axe in light and dark, offline use and two browsers syncing:
+  including axe in light and dark on empty pages and on pages full of sample data, offline use
+  and two browsers syncing:
 
   ```bash
   pnpm build

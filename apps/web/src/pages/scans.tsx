@@ -234,7 +234,7 @@ function ScanRow({
       <Link
         to="/body/scans/$scanId"
         params={{ scanId: scan.id }}
-        className={`flex flex-col gap-3 rounded-2xl border border-[var(--fit-line)] bg-[var(--fit-card)] p-4 text-sen-fg no-underline hover:bg-sen-surface-hover @3xl:rounded-none @3xl:border-0 @3xl:bg-transparent @3xl:px-5 @3xl:py-3.5 ${ROW_GRID}`}
+        className={`flex flex-col gap-3 rounded-2xl border border-[var(--fit-line)] bg-[var(--fit-card)] p-4 text-sen-fg no-underline hover:bg-[var(--fit-row-hover)] @3xl:rounded-none @3xl:border-0 @3xl:bg-transparent @3xl:px-5 @3xl:py-3.5 ${ROW_GRID}`}
       >
         <div className="flex min-w-0 items-center gap-3">
           <span

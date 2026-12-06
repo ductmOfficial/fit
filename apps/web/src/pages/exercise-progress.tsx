@@ -164,7 +164,7 @@ export function ExerciseProgressPage() {
                   <Link
                     to="/history/$workoutId"
                     params={{ workoutId: s.workoutId }}
-                    className="flex items-center gap-3 px-4 py-3 text-sen-fg no-underline hover:bg-sen-surface-hover md:px-5"
+                    className="flex items-center gap-3 px-4 py-3 text-sen-fg no-underline hover:bg-[var(--fit-row-hover)] md:px-5"
                   >
                     <DateTile date={s.startedAt} locale={locale} />
                     <span className="flex min-w-0 flex-1 flex-col">

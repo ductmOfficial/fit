@@ -199,7 +199,8 @@ If time runs short, cut demo mode first, then "Later" features. Tests, README an
 - `@fit/core`, `@fit/sync`: coverage above 90%; property tests with fast-check (unit round trips do not drift, PRs never decrease, sync converges under any delivery order).
 - `@fit/db` and server functions: tests on PGlite in Node; no test needs a hosted database.
 - Components: Vitest + Testing Library.
-- E2E: Playwright + axe at 390 px width, light and dark, English and Vietnamese, click counting, two contexts syncing through a local server.
+- E2E: Playwright + axe at 390 px width, light and dark, English and Vietnamese, click counting, two contexts syncing through a local server. axe runs on every page both empty and with the demo's sample data.
+- Size: the build fails above 210 kB gzipped JavaScript for the first load or 120 kB for any chunk.
 - Every pull request: format, lint, typecheck, test, build green. Target WCAG 2.2 AA.
 
 ## 11. Risks, legal and privacy
