@@ -82,11 +82,15 @@ describe("history", () => {
       "Week of Nov 16, 2026",
     ]);
     const links = screen.getAllByRole("link", { name: /exercises/ });
+    // Each row starts with a date tile: the day over the month.
     expect(links.map((l) => l.textContent)).toEqual([
-      "Sun, Nov 29 · Workout1 exercises · 1 sets · 308 kg · 50 min",
-      "Thu, Nov 26 · Push1 exercises · 2 sets · 1,000 kg · 50 min",
-      "Tue, Nov 17 · Workout1 exercises · 1 sets · 475 kg · 50 min",
+      "29NovSun, Nov 29 · Workout1 exercises · 1 sets · 308 kg · 50 min",
+      "26NovThu, Nov 26 · Push1 exercises · 2 sets · 1,000 kg · 50 min",
+      "17NovTue, Nov 17 · Workout1 exercises · 1 sets · 475 kg · 50 min",
     ]);
+    const hero = screen.getByRole("region", { name: "History" });
+    expect(within(hero).getByText("3 workouts since Nov 17, 2026")).toBeVisible();
+    expect(within(hero).getByText("Average length").nextSibling).toHaveTextContent("50 min");
   });
 
   it("opens a workout with its sets and deletes it after confirming", async () => {
@@ -100,12 +104,15 @@ describe("history", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Workout" })).toBeVisible();
     expect(screen.getByText(/^Nov 29, 2026, .+ · 50 min$/)).toBeVisible();
-    expect(screen.getByText("1 working sets · volume 308 kg")).toBeVisible();
+    expect(screen.getByText("Working sets").nextSibling).toHaveTextContent("1");
+    expect(screen.getByText("Volume").nextSibling).toHaveTextContent("308 kg");
+    expect(screen.getByText("Records").nextSibling).toHaveTextContent("1");
     const bench = screen.getByRole("article", { name: "Bench press" });
     const rows = within(bench)
       .getAllByRole("listitem")
       .map((li) => li.textContent);
-    expect(rows).toEqual(["60 kg × 10warm-up", "102.5 kg × 3RPE 8.5🏆 New record"]);
+    // Each row starts with its number.
+    expect(rows).toEqual(["160 kg × 10warm-up", "2102.5 kg × 3RPE 8.5New record"]);
 
     await user.click(screen.getByRole("button", { name: "Delete workout" }));
     expect(screen.getByText(/Its sets leave your history/)).toBeVisible();

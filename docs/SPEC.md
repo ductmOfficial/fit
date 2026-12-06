@@ -61,11 +61,11 @@ Goals:
 
 ### Layout and style
 
-| Width        | Navigation              | Content                                                                                                                           |
-| ------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Under 768 px | Bottom bar, thumb reach | One column                                                                                                                        |
-| 768–1279 px  | Top bar                 | Metrics in two columns                                                                                                            |
-| 1280 px up   | Sidebar, 240 px, sticky | Metrics main column plus a 320 px side column, up to 1536 px; report list and report pages use the full width; other pages 896 px |
+| Width        | Navigation              | Content                                                                                                                              |
+| ------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Under 768 px | Bottom bar, thumb reach | One column                                                                                                                           |
+| 768–1279 px  | Top bar                 | Metrics in two columns                                                                                                               |
+| 1280 px up   | Sidebar, 240 px, sticky | Metrics main column plus a 320 px side column, up to 1536 px; the body pages and report pages use the full width; other pages 896 px |
 
 The metrics rows follow the width of the main column, not the screen: one column under 672 px, two
 from 672 px, weighted side by side from 896 px.
@@ -82,11 +82,28 @@ lean mass, orange for fat and out of range, green for good or reached, red for l
 card title has an icon tile in the colour of what it holds (fat orange, muscle blue, heart red, goal
 lime).
 
-The report pages open on a dark hero that stays dark in both themes: an eyebrow, the title, the key
-figures and a drawn SVG of barbell plates with a rising line (no photo, nothing to license, works
-offline). It fades out behind the text and is laid out by the hero's own width. A report's regions
-are shown on a front-view body figure, each region shaded by its lean gain. One primary button a
-page; targets stay 44 px on every screen.
+Overview pages open on a dark hero that stays dark in both themes: an eyebrow, the title, up to four
+headline figures and a drawn SVG of barbell plates with a rising line (no photo, nothing to license,
+works offline). It fades out behind the text and is laid out by the hero's own width.
+
+| Page                 | Headline figures                                              |
+| -------------------- | ------------------------------------------------------------- |
+| Train                | Workouts and volume this week, the last workout; start/resume |
+| Active workout       | Time so far, sets done                                        |
+| History              | Workouts and volume in the last 4 weeks, average length       |
+| Workout              | Length, working sets, volume, records set                     |
+| Exercise             | Heaviest, best estimated 1RM, best session volume, sessions   |
+| Body weight          | Latest, change since the first entry, weigh-ins               |
+| Reports and a report | See 13.1                                                      |
+| Blood pressure       | Home average over 7 days, latest reading, readings            |
+| Tape                 | Waist and its change, waist/hip, waist/height                 |
+| Training by region   | Hard sets per region in the last 7 days                       |
+
+Working pages (library, settings, forms, the metrics overview) keep a light title: a lime eyebrow over
+a condensed heading. Content sits in cards with an icon tile; on a wide screen the body pages put the
+entry form beside the chart. Dated rows start with a day-over-month tile. A report's regions are
+shown on a front-view body figure, each region shaded by its lean gain. One primary button a page;
+targets stay 44 px on every screen, and a set row fits a 375 px screen with a three-digit load.
 
 ## 5. Data model
 

@@ -55,7 +55,8 @@ describe("exercise progress", () => {
     await renderAt(`/library/${bench}`);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bench press" })).toBeVisible();
-    const records = screen.getByRole("region", { name: "Records" });
+    const records = screen.getByRole("region", { name: "Bench press" });
+    expect(within(records).getByText("Sessions").nextSibling).toHaveTextContent("2");
     expect(within(records).getByText("Heaviest").nextSibling).toHaveTextContent("110 kg");
     expect(within(records).getByText("Best estimated 1RM").nextSibling).toHaveTextContent(
       "116.7 kg",
@@ -70,8 +71,8 @@ describe("exercise progress", () => {
 
     const sessions = within(screen.getByRole("region", { name: "Sessions" })).getAllByRole("link");
     expect(sessions.map((l) => l.textContent)).toEqual([
-      "Tue, Nov 24110 kg × 1",
-      "Fri, Nov 20100 kg × 5, 100 kg × 5",
+      "24NovTue, Nov 24110 kg × 1",
+      "20NovFri, Nov 20100 kg × 5, 100 kg × 5",
     ]);
   });
 

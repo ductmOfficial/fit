@@ -1,4 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** The figure under a label in a page's headline figures. */
+function stat(page: Page, label: string) {
+  return page
+    .locator("dt", { hasText: new RegExp(`^${label}$`) })
+    .locator("xpath=following-sibling::dd[1]");
+}
 
 test.use({ locale: "en-US" });
 
@@ -22,5 +29,5 @@ test("saves a body composition report and compares it with the next", async ({ p
   await page.getByRole("link", { name: "Reports" }).click();
   await expect(page.getByRole("link", { name: /Nov 1, 2026/ })).toBeVisible();
   await page.getByRole("link", { name: "Weight", exact: true }).click();
-  await expect(page.getByText(/^Latest 79 kg/)).toBeVisible();
+  await expect(stat(page, "Latest")).toHaveText("79 kg");
 });

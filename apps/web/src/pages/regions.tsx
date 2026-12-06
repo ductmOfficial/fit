@@ -1,7 +1,17 @@
 import { REGIONS, leanChanges, weeklyRegionSets } from "@fit/core";
 import { DEFAULT_SETTINGS, type Scan } from "@fit/db";
 
+import {
+  ArrowLeftRightIcon,
+  BicepsFlexedIcon,
+  FootprintsIcon,
+  ShirtIcon,
+  type LucideIcon,
+} from "lucide-react";
+
 import { BodyNav } from "../components/body-nav";
+import { Card, Eyebrow, Hero, HERO_STATS_3, HeroStat } from "../components/fitness";
+import { CARD } from "../components/metrics";
 import { useRegionSets, useScans, useSettings } from "../db/queries";
 import { useT } from "../i18n/translate";
 import { formatDate, formatLoad, formatNumber } from "../lib/format";
@@ -12,6 +22,12 @@ import { useNow } from "../lib/use-now";
 function leanBySide(scan: Scan): Record<string, number | null> {
   return Object.fromEntries(scan.segments.map((s) => [s.region, s.leanG]));
 }
+
+const REGION_ICONS: Readonly<Record<(typeof REGIONS)[number], LucideIcon>> = {
+  trunk: ShirtIcon,
+  arms: BicepsFlexedIcon,
+  legs: FootprintsIcon,
+};
 
 export function RegionsPage() {
   const t = useT();
@@ -42,87 +58,109 @@ export function RegionsPage() {
     `${g > 0 ? "+" : g < 0 ? "−" : "±"}${formatLoad(Math.abs(g), unit, locale)}`;
 
   return (
-    <section aria-labelledby="regions-title" className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 xl:gap-6">
+      <Hero labelledBy="regions-title">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Eyebrow>{t("body.eyebrow")}</Eyebrow>
+          <h1
+            id="regions-title"
+            className="font-display text-[2.375rem] leading-none font-bold md:text-[3.25rem]"
+          >
+            {t("regions.title")}
+          </h1>
+          <p className="max-w-xl text-sen-sm text-[var(--fit-hero-muted)]">{t("regions.intro")}</p>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h2 id="last-week-title" className="text-sen-sm font-semibold text-white">
+            {t("regions.lastWeek")}
+          </h2>
+          {sets.isSuccess && !lastWeek && (
+            <p className="text-sen-sm text-[var(--fit-hero-muted)]">{t("regions.noSets")}</p>
+          )}
+          {lastWeek && (
+            <dl aria-labelledby="last-week-title" className={HERO_STATS_3}>
+              {REGIONS.map((region) => (
+                <HeroStat
+                  key={region}
+                  icon={REGION_ICONS[region]}
+                  label={t(`regions.region.${region}`)}
+                  value={formatNumber(lastWeek[region], locale)}
+                />
+              ))}
+            </dl>
+          )}
+        </div>
+      </Hero>
       <BodyNav />
-      <div className="flex flex-col gap-1">
-        <h1 id="regions-title" className="text-2xl font-semibold">
-          {t("regions.title")}
-        </h1>
-        <p className="text-sen-sm text-sen-fg-muted">{t("regions.intro")}</p>
-      </div>
-
-      <section aria-labelledby="last-week-title" className="flex flex-col gap-2">
-        <h2 id="last-week-title" className="text-lg font-semibold">
-          {t("regions.lastWeek")}
-        </h2>
-        {sets.isSuccess && !lastWeek && <p className="text-sen-fg-muted">{t("regions.noSets")}</p>}
-        {lastWeek && (
-          <dl className="grid grid-cols-3 gap-2">
-            {REGIONS.map((region) => (
-              <div key={region} className="rounded-sen-lg border border-sen-border-subtle p-3">
-                <dt className="text-sen-sm text-sen-fg-muted">{t(`regions.region.${region}`)}</dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                  {formatNumber(lastWeek[region], locale)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </section>
 
       {scans.isPending && <p role="status">{t("library.loading")}</p>}
       {scans.isSuccess && intervals.length === 0 && (
-        <p className="text-sen-fg-muted">{t("regions.needReports")}</p>
+        <p className={`p-4 text-sen-fg-muted ${CARD}`}>{t("regions.needReports")}</p>
       )}
-      {[...intervals].reverse().map(({ from, to, lean, sets: perWeek }) => {
-        const title = t("regions.interval", {
-          from: formatDate(from.measuredAt, locale),
-          to: formatDate(to.measuredAt, locale),
-        });
-        return (
-          <section key={to.id} aria-label={title} className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            <table className="w-full text-left text-sen-sm">
-              <thead>
-                <tr>
-                  <th scope="col" className="py-1 font-semibold">
-                    {t("regions.region")}
-                  </th>
-                  <th scope="col" className="py-1 text-right font-semibold">
-                    {t("regions.lean")}
-                  </th>
-                  <th scope="col" className="py-1 text-right font-semibold">
-                    {t("regions.sets")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {lean.map((change) => (
-                  <tr key={change.region} className="border-t border-sen-border-subtle">
-                    <th scope="row" className="py-1 font-normal">
-                      {t(`regions.region.${change.region}`)}
+      <div className="grid items-start gap-4 lg:grid-cols-2 xl:gap-6">
+        {[...intervals].reverse().map(({ from, to, lean, sets: perWeek }) => {
+          const title = t("regions.interval", {
+            from: formatDate(from.measuredAt, locale),
+            to: formatDate(to.measuredAt, locale),
+          });
+          return (
+            <Card
+              key={to.id}
+              id={`interval-${to.id}`}
+              icon={ArrowLeftRightIcon}
+              tone="muscle"
+              title={title}
+            >
+              <table className="w-full text-left text-sen-sm">
+                <thead>
+                  <tr className="text-xs text-sen-fg-muted">
+                    <th scope="col" className="py-1.5 font-medium">
+                      {t("regions.region")}
                     </th>
-                    <td
-                      className={`py-1 text-right tabular-nums ${change.noise ? "text-sen-fg-muted" : "font-semibold"}`}
-                    >
-                      {change.noise
-                        ? t("regions.noChange", { change: signedLoad(change.changeG) })
-                        : signedLoad(change.changeG)}
-                    </td>
-                    <td className="py-1 text-right tabular-nums">
-                      {perWeek ? formatNumber(perWeek[change.region], locale) : "—"}
-                    </td>
+                    <th scope="col" className="py-1.5 text-right font-medium">
+                      {t("regions.lean")}
+                    </th>
+                    <th scope="col" className="py-1.5 text-right font-medium">
+                      {t("regions.sets")}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {!perWeek && <p className="text-sen-sm text-sen-fg-muted">{t("regions.noTraining")}</p>}
-          </section>
-        );
-      })}
+                </thead>
+                <tbody>
+                  {lean.map((change) => (
+                    <tr key={change.region} className="border-t border-[var(--fit-line)]">
+                      <th scope="row" className="py-2 font-normal">
+                        {t(`regions.region.${change.region}`)}
+                      </th>
+                      <td
+                        className={`py-2 text-right tabular-nums ${
+                          change.noise
+                            ? "text-sen-fg-muted"
+                            : change.changeG > 0
+                              ? "font-semibold text-[var(--fit-good)]"
+                              : "font-semibold text-[var(--fit-loss)]"
+                        }`}
+                      >
+                        {change.noise
+                          ? t("regions.noChange", { change: signedLoad(change.changeG) })
+                          : signedLoad(change.changeG)}
+                      </td>
+                      <td className="py-2 text-right tabular-nums">
+                        {perWeek ? formatNumber(perWeek[change.region], locale) : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!perWeek && (
+                <p className="text-sen-sm text-sen-fg-muted">{t("regions.noTraining")}</p>
+              )}
+            </Card>
+          );
+        })}
+      </div>
       {intervals.length > 0 && (
         <p className="text-sen-sm text-sen-fg-muted">{t("regions.noise")}</p>
       )}
-    </section>
+    </div>
   );
 }

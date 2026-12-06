@@ -31,8 +31,9 @@ function isMetricsPath(pathname: string): boolean {
 }
 
 /** Pages laid out as a dashboard use the full width; forms and the rest keep a readable column. */
+/** Overview pages use the width; forms and the training pages keep a readable column. */
 function isWidePath(pathname: string): boolean {
-  if (pathname === "/") return true;
+  if (pathname === "/" || /^\/body(?:\/(?:bp|tape|regions))?$/.test(pathname)) return true;
   const report = /^\/body\/scans(?:\/([^/]+))?$/.exec(pathname);
   return report !== null && report[1] !== "new";
 }

@@ -1,5 +1,5 @@
 import { listBodyWeights, saveBodyWeight, saveSettings, type Db } from "@fit/db";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -35,14 +35,23 @@ describe("body weight page", () => {
     const weight = screen.getByRole("textbox", { name: "Weight (kg)" });
     await user.type(weight, "72,8");
     await user.click(screen.getByRole("button", { name: "Save weight" }));
-    expect(await screen.findByText("Latest 72.8 kg on Nov 29, 2026")).toBeVisible();
-    expect(screen.getByText("−1.2 kg since Nov 1, 2026")).toBeVisible();
+    const hero = screen.getByRole("region", { name: "Body weight" });
+    await waitFor(() => {
+      expect(within(hero).getByText("Latest").nextSibling).toHaveTextContent("72.8 kg");
+    });
+    expect(within(hero).getByText("Latest").nextSibling?.nextSibling).toHaveTextContent(
+      "Nov 29, 2026",
+    );
+    expect(within(hero).getByText("Since Nov 1, 2026").nextSibling).toHaveTextContent("−1.2 kg");
+    expect(within(hero).getByText("Weigh-ins").nextSibling).toHaveTextContent("2");
     expect(weight).toHaveValue("");
     expect(screen.getByRole("img", { name: /^Body weight over time/ })).toBeVisible();
 
     await user.type(weight, "72.5");
     await user.click(screen.getByRole("button", { name: "Save weight" }));
-    expect(await screen.findByText("Latest 72.5 kg on Nov 29, 2026")).toBeVisible();
+    await waitFor(() => {
+      expect(within(hero).getByText("Latest").nextSibling).toHaveTextContent("72.5 kg");
+    });
     expect(await listBodyWeights(db)).toHaveLength(2);
   });
 
@@ -63,8 +72,8 @@ describe("body weight page", () => {
     await saveBodyWeight(db, "2026-11-28", 72_575);
     const user = userEvent.setup();
     await renderAt("/body");
-    expect(await screen.findByText("Latest 160 lb on Nov 28, 2026")).toBeVisible();
-    expect(screen.queryByText(/since/)).toBeNull();
+    expect((await screen.findByText("Latest")).nextSibling).toHaveTextContent("160 lb");
+    expect(screen.queryByText(/^Since/)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Delete the weight of Nov 28, 2026" }));
     expect(await screen.findByText(/No weights yet/)).toBeVisible();
   });

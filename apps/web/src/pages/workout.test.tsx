@@ -196,7 +196,8 @@ describe("finishing", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Finish workout" }));
     await user.click(firstOf(screen.getAllByRole("button", { name: "Finish workout" })));
-    expect(await screen.findByText("1 working sets · volume 0 kg")).toBeVisible();
+    expect((await screen.findByText("Working sets")).nextSibling).toHaveTextContent("1");
+    expect(screen.getByText("Volume").nextSibling).toHaveTextContent("0 kg");
     expect(screen.getByRole("heading", { level: 1, name: "Push" })).toBeVisible();
     expect(await getActiveWorkout(db)).toBeUndefined();
   });

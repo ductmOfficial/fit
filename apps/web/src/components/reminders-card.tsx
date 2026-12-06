@@ -8,8 +8,11 @@ import {
 import { DEFAULT_SETTINGS } from "@fit/db";
 import { Button } from "@ductmofficial/sen-ui";
 import { Link } from "@tanstack/react-router";
+import { CalendarClockIcon } from "lucide-react";
 
 import { useLastMeasured, useSettings } from "../db/queries";
+import { IconTile } from "./fitness";
+import { CARD } from "./metrics";
 import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
 import { fromLocalDay } from "../lib/day";
@@ -73,13 +76,13 @@ export function RemindersCard() {
   };
 
   return (
-    <section
-      aria-labelledby="reminders-title"
-      className="flex flex-col gap-3 rounded-sen-lg border border-sen-border-subtle p-4"
-    >
-      <h2 id="reminders-title" className="text-lg font-semibold">
-        {t("reminders.title")}
-      </h2>
+    <section aria-labelledby="reminders-title" className={`flex flex-col gap-3 p-4 md:p-5 ${CARD}`}>
+      <div className="flex min-h-11 items-center gap-2.5">
+        <IconTile icon={CalendarClockIcon} tone="lime" />
+        <h2 id="reminders-title" className="text-base font-semibold">
+          {t("reminders.title")}
+        </h2>
+      </div>
       <ul className="flex flex-col gap-2">
         {statuses.map((status) => {
           const [key, days] = statusKey(status);

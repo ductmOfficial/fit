@@ -12,6 +12,7 @@ import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 
+import { PageTitle } from "../components/fitness";
 import { ExercisePicker } from "../components/exercise-picker";
 import { NumberInput, parseWhole } from "../components/number-input";
 import { useDbMutation, useTemplate } from "../db/queries";
@@ -79,7 +80,7 @@ export function EditTemplatePage() {
   if (template.isError || template.data === null) {
     return (
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t("template.editTitle")}</h1>
+        <PageTitle title={t("template.editTitle")} />
         <p role="alert">{t("template.notFound")}</p>
         <Link to="/today" className="text-sen-accent-text underline">
           {t("notFound.back")}
@@ -150,9 +151,7 @@ function TemplateForm({ template }: { readonly template: Template | null }) {
   const title = template ? t("template.editTitle") : t("template.newTitle");
   return (
     <section aria-labelledby="template-title" className="flex flex-col gap-4">
-      <h1 id="template-title" className="text-2xl font-semibold">
-        {title}
-      </h1>
+      <PageTitle id="template-title" eyebrow={t("templates.title")} title={title} />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t("template.name")}

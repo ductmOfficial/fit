@@ -1,5 +1,5 @@
 import { createReading, listReadings, listScans, type Db, type ReadingInput } from "@fit/db";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -50,9 +50,9 @@ describe("blood pressure page", () => {
     await createReading(db, reading({ systolic: 150, diastolic: 100, measuredAt: daysAgo(20) }));
     const user = userEvent.setup();
     await renderAt("/body/bp");
-    expect(
-      await screen.findByText(/Home average, last 7 days: 118\/70 mmHg · 1 readings/),
-    ).toBeVisible();
+    const average = await screen.findByText("Home average, 7 days");
+    expect(average.nextSibling).toHaveTextContent("118/70");
+    expect(average.nextSibling?.nextSibling).toHaveTextContent("1 readings");
 
     await user.type(screen.getByRole("textbox", { name: "Systolic (mmHg)" }), "122");
     await user.type(screen.getByRole("textbox", { name: "Diastolic (mmHg)" }), "74");
@@ -61,9 +61,10 @@ describe("blood pressure page", () => {
     await user.type(screen.getByRole("textbox", { name: "Minutes since coffee" }), "45");
     await user.click(screen.getByRole("button", { name: "Save reading" }));
 
-    expect(
-      await screen.findByText(/Home average, last 7 days: 120\/72 mmHg · 2 readings/),
-    ).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByText("Home average, 7 days").nextSibling).toHaveTextContent("120/72");
+    });
+    expect(screen.getByText("Latest reading").nextSibling).toHaveTextContent("122/74");
     const list = screen.getByRole("region", { name: "Readings" });
     expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent("122/74 mmHg");
     expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent(

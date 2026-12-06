@@ -1,7 +1,25 @@
 import type { LucideIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
-import type { Tone } from "./metrics";
+import type { Locale } from "../lib/preferences";
+
+import { CARD, type Tone } from "./metrics";
+
+/** The one primary action of a page, lime on any background. */
+export const LIME_CTA =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-sen-accent px-[1.125rem] font-bold text-sen-on-accent no-underline hover:bg-sen-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fit-lime)]";
+/** A quiet button on the dark hero. */
+export const HERO_GHOST =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-zinc-700 px-3.5 text-sen-sm font-medium no-underline hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fit-lime)]";
+/** A link back up the trail on the dark hero. */
+export const HERO_BACK =
+  "-ml-1 inline-flex min-h-11 items-center gap-1 text-sen-sm text-[var(--fit-lime)] no-underline hover:underline";
+/** Four figures in the hero, two a row on a phone; they keep clear of the drawing when wide. */
+export const HERO_STATS =
+  "grid grid-cols-2 gap-x-4 gap-y-5 @xl:grid-cols-4 @xl:gap-6 @5xl:max-w-[calc(100%-18rem)]";
+/** Three figures in the hero. */
+export const HERO_STATS_3 =
+  "grid grid-cols-2 gap-4 @md:grid-cols-3 @2xl:gap-8 @5xl:max-w-[calc(100%-18rem)]";
 
 /** Icon tiles carry meaning: fat orange, muscle and lean blue, heart red, water sky, goals lime. */
 export type TileTone = "neutral" | "fat" | "muscle" | "heart" | "water" | "lime";
@@ -320,5 +338,84 @@ export function TrendChart({
         <span>{dates.at(-1)}</span>
       </div>
     </div>
+  );
+}
+
+/** The title of a working page: lighter than a hero, so the work stays in front. */
+export function PageTitle({
+  id,
+  eyebrow,
+  title,
+  action,
+}: {
+  readonly id?: string;
+  readonly eyebrow?: string;
+  readonly title: string;
+  readonly action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        {eyebrow && (
+          <p className="text-xs font-bold tracking-[0.08em] text-sen-accent-text uppercase">
+            {eyebrow}
+          </p>
+        )}
+        <h1 id={id} className="font-display text-[2rem] leading-none font-bold md:text-[2.5rem]">
+          {title}
+        </h1>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** A card with an icon tile and a title, labelled by its title. */
+export function Card({
+  id,
+  icon,
+  tone = "neutral",
+  title,
+  action,
+  className = "",
+  children,
+}: {
+  readonly id: string;
+  readonly icon: LucideIcon;
+  readonly tone?: TileTone;
+  readonly title: string;
+  readonly action?: ReactNode;
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className={`flex min-w-0 flex-col gap-3 p-4 md:p-5 ${CARD} ${className}`}
+    >
+      <div className="flex min-h-11 flex-wrap items-center gap-2.5">
+        <IconTile icon={icon} tone={tone} />
+        <h2 id={id} className="flex-1 text-base font-semibold">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** A day of the month over its short month name, beside a dated row. */
+export function DateTile({ date, locale }: { readonly date: Date; readonly locale: Locale }) {
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric" }).format(date);
+  const month = new Intl.DateTimeFormat(locale, { month: "short" }).format(date);
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-12 min-w-11 shrink-0 flex-col items-center justify-center rounded-[10px] bg-sen-surface px-1.5"
+    >
+      <span className="font-display text-[1.375rem] leading-none font-bold">{day}</span>
+      <span className="text-[0.625rem] whitespace-nowrap text-sen-fg-muted uppercase">{month}</span>
+    </span>
   );
 }

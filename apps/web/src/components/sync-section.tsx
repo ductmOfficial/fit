@@ -3,6 +3,10 @@ import { Button, Checkbox, TextField } from "@ductmofficial/sen-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type SubmitEvent } from "react";
 
+import { CloudIcon } from "lucide-react";
+
+import { IconTile } from "./fitness";
+import { CARD } from "./metrics";
 import { getDb } from "../db/client";
 import { invalidateData } from "../db/queries";
 import type { MessageKey } from "../i18n/messages";
@@ -92,10 +96,13 @@ export function SyncSection() {
 
   if (isDemo()) {
     return (
-      <section aria-labelledby="sync-title" className="flex flex-col gap-3">
-        <h2 id="sync-title" className="text-lg font-semibold">
-          {t("sync.title")}
-        </h2>
+      <section aria-labelledby="sync-title" className={`flex flex-col gap-3 p-4 md:p-5 ${CARD}`}>
+        <div className="flex min-h-11 items-center gap-2.5">
+          <IconTile icon={CloudIcon} />
+          <h2 id="sync-title" className="text-base font-semibold">
+            {t("sync.title")}
+          </h2>
+        </div>
         <p className="text-sen-sm text-sen-fg-muted">{t("demo.noSync")}</p>
       </section>
     );
@@ -103,10 +110,13 @@ export function SyncSection() {
   const last = status.lastSyncedAt ? new Date(status.lastSyncedAt) : null;
 
   return (
-    <section aria-labelledby="sync-title" className="flex flex-col gap-3">
-      <h2 id="sync-title" className="text-lg font-semibold">
-        {t("sync.title")}
-      </h2>
+    <section aria-labelledby="sync-title" className={`flex flex-col gap-3 p-4 md:p-5 ${CARD}`}>
+      <div className="flex min-h-11 items-center gap-2.5">
+        <IconTile icon={CloudIcon} />
+        <h2 id="sync-title" className="text-base font-semibold">
+          {t("sync.title")}
+        </h2>
+      </div>
 
       {step.kind === "show-code" ? (
         <div className="flex flex-col gap-3 rounded-sen-md border-2 border-sen-accent p-3">

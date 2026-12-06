@@ -14,6 +14,7 @@ import { DEFAULT_SETTINGS, TAPE_KINDS, type BloodPressure, type Scan, type TapeD
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 
+import { LIME_CTA } from "../components/fitness";
 import { BodyNav } from "../components/body-nav";
 import { QuickPressure, QuickWeight } from "../components/quick-entry";
 import {
@@ -616,10 +617,13 @@ export function MetricsPage() {
   return (
     <section aria-labelledby="metrics-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-bold tracking-[0.08em] text-sen-accent-text uppercase">
+            {t("body.eyebrow")}
+          </p>
           <h1
             id="metrics-title"
-            className="text-2xl font-semibold tracking-tight xl:text-[1.75rem]"
+            className="font-display text-[2rem] leading-none font-bold md:text-[2.5rem]"
           >
             {t("metrics.title")}
           </h1>
@@ -635,10 +639,7 @@ export function MetricsPage() {
             </p>
           )}
         </div>
-        <Link
-          to="/body/scans/new"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sen-md bg-sen-accent px-4 font-semibold text-sen-on-accent no-underline hover:bg-sen-accent-hover"
-        >
+        <Link to="/body/scans/new" className={LIME_CTA}>
           <PlusIcon aria-hidden="true" className="size-5" />
           {t("metrics.add")}
         </Link>

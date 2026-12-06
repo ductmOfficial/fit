@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { ListChecksIcon, PencilIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useTemplates } from "../db/queries";
+import { IconTile } from "./fitness";
+import { CARD } from "./metrics";
 import { useT } from "../i18n/translate";
 import { exerciseName } from "../lib/exercise";
 import { usePreferences } from "../lib/preferences";
@@ -25,24 +27,22 @@ export function TemplateList({ actions }: TemplateListProps) {
         </h2>
         <Link
           to="/templates/new"
-          className="inline-flex min-h-11 items-center gap-1 rounded-sen-md px-3 text-sen-accent-text underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 rounded-sen-md px-3 font-medium text-sen-accent-text underline-offset-4 hover:underline"
         >
           <PlusIcon aria-hidden="true" className="size-4" />
           {t("templates.new")}
         </Link>
       </div>
       {templates.isSuccess && templates.data.length === 0 && (
-        <p className="text-sen-fg-muted">{t("templates.empty")}</p>
+        <p className={`p-4 text-sen-fg-muted ${CARD}`}>{t("templates.empty")}</p>
       )}
-      <ul className="flex flex-col gap-3">
+      <ul className="grid gap-3 md:grid-cols-2">
         {templates.data?.map((template) => (
-          <li
-            key={template.id}
-            className="flex flex-col gap-2 rounded-sen-lg border border-sen-border-subtle p-3"
-          >
-            <div className="flex items-start gap-2">
+          <li key={template.id} className={`flex flex-col justify-between gap-3 p-4 ${CARD}`}>
+            <div className="flex items-start gap-3">
+              <IconTile icon={ListChecksIcon} tone="lime" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">{template.name}</span>
+                <span className="font-semibold">{template.name}</span>
                 <span className="text-sen-sm text-sen-fg-muted">
                   {template.items.length === 0
                     ? t("template.noExercises")
