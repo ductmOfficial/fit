@@ -1,9 +1,10 @@
 import { TAPE_KINDS, deleteTapeDay, saveTapeDay, type TapeDay, type TapeKind } from "@fit/db";
 import { Button, TextField } from "@ductmofficial/sen-ui";
-import { XIcon } from "lucide-react";
+import { ChartLineIcon, PercentIcon, RulerIcon, TableIcon, XIcon } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 
 import { BodyNav } from "../components/body-nav";
+import { Card, Eyebrow, Hero, HERO_STATS_3, HeroStat } from "../components/fitness";
 import { LineChart } from "../components/line-chart";
 import { NumberInput } from "../components/number-input";
 import { useDbMutation, useScans, useTapeDays } from "../db/queries";
@@ -81,76 +82,124 @@ export function TapePage() {
   );
   const cm = (mm: number | undefined) => (mm === undefined ? "—" : formatNumber(mm / 10, locale));
 
+  const newest = list.at(-1);
+  const oldest = list[0];
+  const waistChange =
+    newest?.values.waist !== undefined && oldest?.values.waist !== undefined && list.length > 1
+      ? newest.values.waist - oldest.values.waist
+      : null;
+
   return (
-    <section aria-labelledby="tape-title" className="flex flex-col gap-5">
-      <BodyNav />
-      <div className="flex flex-col gap-1">
-        <h1 id="tape-title" className="text-2xl font-semibold">
-          {t("tape.title")}
-        </h1>
-        <p className="text-sen-sm text-sen-fg-muted">{t("tape.intro")}</p>
-      </div>
-
-      <form onSubmit={onSubmit} noValidate className="grid grid-cols-2 gap-3">
-        <TextField
-          label={t("tape.date")}
-          type="date"
-          value={day}
-          max={today}
-          className="col-span-2"
-          onChange={(e) => {
-            setDay(e.target.value);
-          }}
-        />
-        {TAPE_KINDS.map((kind) => (
-          <NumberInput
-            key={kind}
-            label={t(`tape.${kind}`)}
-            value={values[kind]}
-            decimal
-            error={errors[kind]}
-            onChange={(v) => {
-              setValues((current) => ({ ...current, [kind]: v }));
-            }}
-          />
-        ))}
-        <TextField
-          label={t("tape.note")}
-          value={note}
-          className="col-span-2"
-          onChange={(e) => {
-            setNote(e.target.value);
-          }}
-        />
-        {errors.form && (
-          <p role="alert" className="col-span-2 text-sen-danger">
-            {errors.form}
-          </p>
+    <div className="flex flex-col gap-4 xl:gap-6">
+      <Hero labelledBy="tape-title">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Eyebrow>{t("body.eyebrow")}</Eyebrow>
+          <h1
+            id="tape-title"
+            className="font-display text-[2.375rem] leading-none font-bold md:text-[3.25rem]"
+          >
+            {t("tape.title")}
+          </h1>
+          <p className="max-w-xl text-sen-sm text-[var(--fit-hero-muted)]">{t("tape.intro")}</p>
+        </div>
+        {newest && (
+          <dl className={HERO_STATS_3}>
+            <HeroStat
+              icon={RulerIcon}
+              label={t("tape.waistLabel")}
+              value={`${cm(newest.values.waist)} cm`}
+              change={
+                waistChange === null || !oldest
+                  ? formatDate(fromLocalDay(newest.measuredOn), locale)
+                  : t("tape.since", {
+                      change: `${waistChange > 0 ? "+" : waistChange < 0 ? "−" : "±"}${formatNumber(Math.abs(waistChange) / 10, locale)} cm`,
+                      date: formatDate(fromLocalDay(oldest.measuredOn), locale),
+                    })
+              }
+              tone={
+                waistChange === null
+                  ? "neutral"
+                  : waistChange < 0
+                    ? "good"
+                    : waistChange > 0
+                      ? "bad"
+                      : "neutral"
+              }
+            />
+            <HeroStat
+              icon={PercentIcon}
+              label={t("tape.whr")}
+              value={ratio(newest.values.waist, newest.values.hip)}
+            />
+            <HeroStat
+              icon={PercentIcon}
+              label={t("tape.whtr")}
+              value={ratio(newest.values.waist, height)}
+            />
+          </dl>
         )}
-        <Button type="submit" className="col-span-2 min-h-12" disabled={save.isPending}>
-          {t("tape.save")}
-        </Button>
-      </form>
-
-      {waist.length > 1 && (
-        <section aria-labelledby="tape-chart-title" className="flex flex-col gap-1">
-          <h2 id="tape-chart-title" className="text-lg font-semibold">
-            {t("tape.chart")}
-          </h2>
-          <LineChart
-            label={t("tape.chart")}
-            points={waist}
-            formatValue={(v) => `${formatNumber(v, locale)} cm`}
-            formatDate={(d) => formatDate(d, locale)}
-            valueHeading={t("tape.waist")}
-          />
-        </section>
-      )}
-
-      <section aria-labelledby="tape-days-title" className="flex flex-col gap-2">
-        <h2 id="tape-days-title" className="text-lg font-semibold">
-          {t("tape.days")}
-        </h2>
+      </Hero>
+      <BodyNav />
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-6">
+        <Card id="tape-log-title" icon={RulerIcon} tone="lime" title={t("tape.logTitle")}>
+          <form onSubmit={onSubmit} noValidate className="grid grid-cols-2 gap-3">
+            <TextField
+              label={t("tape.date")}
+              type="date"
+              value={day}
+              max={today}
+              className="col-span-2"
+              onChange={(e) => {
+                setDay(e.target.value);
+              }}
+            />
+            {TAPE_KINDS.map((kind) => (
+              <NumberInput
+                key={kind}
+                label={t(`tape.${kind}`)}
+                value={values[kind]}
+                decimal
+                error={errors[kind]}
+                onChange={(v) => {
+                  setValues((current) => ({ ...current, [kind]: v }));
+                }}
+              />
+            ))}
+            <TextField
+              label={t("tape.note")}
+              value={note}
+              className="col-span-2"
+              onChange={(e) => {
+                setNote(e.target.value);
+              }}
+            />
+            {errors.form && (
+              <p role="alert" className="col-span-2 text-sen-danger">
+                {errors.form}
+              </p>
+            )}
+            <Button
+              type="submit"
+              className="col-span-2 min-h-12 font-bold"
+              disabled={save.isPending}
+            >
+              {t("tape.save")}
+            </Button>
+          </form>
+        </Card>
+        {waist.length > 1 && (
+          <Card id="tape-chart-title" icon={ChartLineIcon} tone="muscle" title={t("tape.chart")}>
+            <LineChart
+              label={t("tape.chart")}
+              points={waist}
+              formatValue={(v) => `${formatNumber(v, locale)} cm`}
+              formatDate={(d) => formatDate(d, locale)}
+              valueHeading={t("tape.waist")}
+            />
+          </Card>
+        )}
+      </div>
+      <Card id="tape-days-title" icon={TableIcon} title={t("tape.days")}>
         {days.isPending && <p role="status">{t("library.loading")}</p>}
         {days.isSuccess && list.length === 0 && (
           <p className="text-sen-fg-muted">{t("tape.empty")}</p>
@@ -223,7 +272,7 @@ export function TapePage() {
             {t("tape.heightNote", { height: formatNumber(height / 10, locale) })}
           </p>
         )}
-      </section>
-    </section>
+      </Card>
+    </div>
   );
 }

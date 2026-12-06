@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ExerciseDialog } from "../components/exercise-dialog";
+import { PageTitle } from "../components/fitness";
 import { LibraryList } from "../components/library-list";
 import { useExercises } from "../db/queries";
 import { useT } from "../i18n/translate";
@@ -17,19 +18,22 @@ export function LibraryPage() {
 
   return (
     <section aria-labelledby="library-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="library-title" className="text-2xl font-semibold">
-          {t("library.title")}
-        </h1>
-        <Button
-          onClick={() => {
-            setEditing(null);
-          }}
-        >
-          <PlusIcon aria-hidden="true" className="size-4" />
-          {t("library.add")}
-        </Button>
-      </div>
+      <PageTitle
+        id="library-title"
+        eyebrow={t("library.eyebrow")}
+        title={t("library.title")}
+        action={
+          <Button
+            className="font-bold"
+            onClick={() => {
+              setEditing(null);
+            }}
+          >
+            <PlusIcon aria-hidden="true" className="size-4" />
+            {t("library.add")}
+          </Button>
+        }
+      />
       <Checkbox isSelected={showArchived} onChange={setShowArchived}>
         {t("library.showArchived")}
       </Checkbox>

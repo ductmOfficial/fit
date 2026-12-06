@@ -13,7 +13,8 @@ export type MetricsLink = "/body" | "/body/scans" | "/body/bp" | "/body/tape" | 
 
 /** A titled block of the metrics page, with a link to the page behind it. */
 /** A card on the page: a step above the page, hairline border, no shadow. */
-export const CARD = "rounded-xl border border-[var(--fit-line)] bg-[var(--fit-card)]";
+/** A card one step above the page. */
+export const CARD = "rounded-2xl border border-[var(--fit-line)] bg-[var(--fit-card)]";
 
 export function MetricsCard({
   id,

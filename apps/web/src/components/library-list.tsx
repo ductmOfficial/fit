@@ -1,10 +1,11 @@
 import type { Exercise } from "@fit/db";
 import { TextField } from "@ductmofficial/sen-ui";
 import { Link } from "@tanstack/react-router";
-import { PencilIcon } from "lucide-react";
+import { ChevronRightIcon, PencilIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { useT } from "../i18n/translate";
+import { CARD } from "./metrics";
 import { exerciseName } from "../lib/exercise";
 import { usePreferences } from "../lib/preferences";
 import { matchesQuery } from "../lib/search";
@@ -46,15 +47,18 @@ export function LibraryList({ exercises, onEdit }: LibraryListProps) {
           ? t("library.noMatch", { query: query.trim() })
           : t("library.count", { count: visible.length })}
       </p>
-      <ul className="divide-y divide-sen-border-subtle rounded-sen-lg border border-sen-border-subtle">
+      <ul className={`divide-y divide-[var(--fit-line)] overflow-hidden ${CARD}`}>
         {visible.map(({ exercise, name }) => (
-          <li key={exercise.id} className="flex items-center gap-3 px-4 py-3">
+          <li
+            key={exercise.id}
+            className="relative flex items-center gap-3 px-4 py-3 hover:bg-sen-surface-hover md:px-5"
+          >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <Link
                 to="/library/$exerciseId"
                 params={{ exerciseId: exercise.id }}
                 aria-label={t("library.open", { name })}
-                className="font-medium no-underline hover:underline"
+                className="font-semibold text-sen-fg no-underline after:absolute after:inset-0"
               >
                 {name}
               </Link>
@@ -63,11 +67,12 @@ export function LibraryList({ exercises, onEdit }: LibraryListProps) {
                 {exercise.archivedAt !== null && ` · ${t("library.archived")}`}
               </span>
             </div>
+            <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-sen-fg-muted" />
             {onEdit && (
               <button
                 type="button"
                 aria-label={t("library.edit", { name })}
-                className="flex size-11 shrink-0 items-center justify-center rounded-sen-full text-sen-fg-muted hover:bg-sen-surface-hover focus-visible:outline-2 focus-visible:outline-sen-focus-ring"
+                className="relative flex size-11 shrink-0 items-center justify-center rounded-sen-full text-sen-fg-muted hover:bg-sen-surface-hover focus-visible:outline-2 focus-visible:outline-sen-focus-ring"
                 onClick={() => {
                   onEdit(exercise);
                 }}

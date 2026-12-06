@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
+/** The figure under a label in a page's headline figures. */
+function stat(page: Page, label: string) {
+  return page
+    .locator("dt", { hasText: new RegExp(`^${label}$`) })
+    .locator("xpath=following-sibling::dd[1]");
+}
+
 test.use({ locale: "en-US" });
 
 async function openSync(page: Page) {
@@ -44,7 +51,7 @@ test("two browsers sync through the server, end to end encrypted", async ({ brow
   await laptop.goto("/body");
   await laptop.getByRole("textbox", { name: "Weight (kg)" }).fill("72.4");
   await laptop.getByRole("button", { name: "Save weight" }).click();
-  await expect(laptop.getByText(/^Latest 72.4 kg/)).toBeVisible();
+  await expect(stat(laptop, "Latest")).toHaveText("72.4 kg");
   await (await openSync(laptop)).getByRole("button", { name: "Sync now" }).click();
   await expect((await openSync(laptop)).getByText(/^Last synced/)).toBeVisible();
 
@@ -52,7 +59,7 @@ test("two browsers sync through the server, end to end encrypted", async ({ brow
   await sync.getByRole("button", { name: "Sync now" }).click();
   await expect(sync.getByText(/^Last synced/)).toBeVisible();
   await phone.goto("/body");
-  await expect(phone.getByText(/^Latest 72.4 kg/)).toBeVisible();
+  await expect(stat(phone, "Latest")).toHaveText("72.4 kg");
 
   await phone.context().close();
   await laptop.context().close();

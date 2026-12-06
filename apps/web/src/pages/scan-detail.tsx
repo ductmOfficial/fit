@@ -27,15 +27,17 @@ import {
   ZapIcon,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import {
   BodyFigure,
+  Card,
   ConditionChip,
   Eyebrow,
   Hero,
   HeroStat,
   IconTile,
+  PageTitle,
   type RegionGains,
   type TileTone,
 } from "../components/fitness";
@@ -84,37 +86,6 @@ const HERO_STATS: readonly {
 ];
 
 /** A card below the hero, with an icon tile beside its title. */
-function Card({
-  id,
-  icon,
-  tone = "neutral",
-  title,
-  className = "",
-  children,
-}: {
-  readonly id: string;
-  readonly icon: LucideIcon;
-  readonly tone?: TileTone;
-  readonly title: string;
-  readonly className?: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className={`flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--fit-line)] bg-[var(--fit-card)] p-4 md:p-5 ${className}`}
-    >
-      <div className="flex min-h-11 items-center gap-2.5">
-        <IconTile icon={icon} tone={tone} />
-        <h2 id={id} className="text-base font-semibold">
-          {title}
-        </h2>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** Two to four figures in a card, each with its icon. */
 function Facts({
   items,
@@ -163,7 +134,7 @@ export function ScanDetailPage() {
   if (!scan) {
     return (
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t("scans.title")}</h1>
+        <PageTitle title={t("scans.title")} />
         <p role="alert">{t("scanForm.notFound")}</p>
         <Link to="/body/scans" className="text-sen-accent-text underline">
           {t("scans.title")}

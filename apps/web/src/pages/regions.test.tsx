@@ -95,7 +95,9 @@ describe("training by region", () => {
   it("counts the sets of the last seven days", async () => {
     await benchWorkout(new Date(Date.now() - 2 * 86_400_000), 3);
     await renderAt("/body/regions");
-    const lastWeek = await screen.findByRole("region", { name: "Hard sets in the last 7 days" });
+    // The last week's counts are the page's headline figures.
+    const lastWeek = await screen.findByRole("region", { name: "Training by body region" });
+    expect(within(lastWeek).getByText("Hard sets in the last 7 days")).toBeVisible();
     expect((await within(lastWeek).findByText("Trunk")).nextSibling).toHaveTextContent("3");
     expect(within(lastWeek).getByText("Arms").nextSibling).toHaveTextContent("1.5");
   });

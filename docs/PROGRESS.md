@@ -77,6 +77,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 7   | Metrics overview as the first page                   | `feat/metrics-home`          | ✅     |
 | 8   | Desktop layout: sidebar, dashboard grid, side column | `feat/desktop-layout`        | ✅     |
 | 9   | Fitness look: lime accent, hero, icons, report pages | `feat/fitness-look`          | ✅     |
+| 10  | Fitness look on every other page                     | `feat/fitness-pages`         | ✅     |
 
 ## Decisions
 
@@ -104,6 +105,8 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | Lime accent, orange kept for fat | Orange already meant fat and out of range; lime never appears as text on white, a darker green does |
 | Drawn hero art, not a photo | No licence, nothing to download, sharp at every size and readable in both themes |
 | Self-hosted display font | Barlow Condensed from fontsource is precached with the app, so figures look the same offline |
+| Dark hero on overview pages only | Working pages (the library, forms, settings) keep a light title so the task stays in front |
+| Body pages use the full width | Form and chart sit side by side, and switching tabs no longer changes the page width |
 
 ## Issues
 

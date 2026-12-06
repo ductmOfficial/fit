@@ -14,10 +14,12 @@ import {
 } from "@fit/db";
 import { Button } from "@ductmofficial/sen-ui";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { PlusIcon, XIcon } from "lucide-react";
+import { CircleCheckIcon, DumbbellIcon, PlusIcon, TimerIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ExercisePicker } from "../components/exercise-picker";
+import { Eyebrow, Hero, HeroStat, IconTile, PageTitle } from "../components/fitness";
+import { CARD } from "../components/metrics";
 import { RestTimerBar } from "../components/rest-timer";
 import { SetDialog } from "../components/set-dialog";
 import { SetRow } from "../components/set-row";
@@ -41,7 +43,7 @@ export function WorkoutPage() {
   if (active.isError || active.data === null) {
     return (
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t("workout.title")}</h1>
+        <PageTitle title={t("workout.title")} />
         <p>{t("workout.none")}</p>
         <Link to="/today" className="text-sen-accent-text underline">
           {t("notFound.back")}
@@ -133,17 +135,37 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
         });
 
   return (
-    <section aria-labelledby="workout-title" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 id="workout-title" className="text-2xl font-semibold">
-          {title}
-        </h1>
-        <p className="text-sen-sm text-sen-fg-muted">
-          {t("workout.elapsed", { time: formatClockTime(workout.startedAt, locale), minutes })}
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 xl:gap-6">
+      <Hero labelledBy="workout-title">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Eyebrow>{t("workout.eyebrow")}</Eyebrow>
+          <h1
+            id="workout-title"
+            className="font-display text-[2.375rem] leading-none font-bold md:text-[3.25rem]"
+          >
+            {title}
+          </h1>
+          <p className="text-sen-sm text-[var(--fit-hero-muted)]">
+            {t("workout.elapsed", { time: formatClockTime(workout.startedAt, locale), minutes })}
+          </p>
+        </div>
+        <dl className="grid max-w-md grid-cols-2 gap-4">
+          <HeroStat
+            icon={TimerIcon}
+            label={t("workout.elapsedLabel")}
+            value={t("history.duration", { minutes })}
+          />
+          <HeroStat
+            icon={CircleCheckIcon}
+            label={t("workout.setsDone")}
+            value={`${String(sets.length - undone)}/${String(sets.length)}`}
+          />
+        </dl>
+      </Hero>
 
-      {detail.exercises.length === 0 && <p className="text-sen-fg-muted">{t("workout.empty")}</p>}
+      {detail.exercises.length === 0 && (
+        <p className={`p-4 text-sen-fg-muted ${CARD}`}>{t("workout.empty")}</p>
+      )}
 
       {detail.exercises.map((item) => {
         const name = exerciseName(item.exercise, locale);
@@ -152,9 +174,10 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
           <article
             key={item.id}
             aria-labelledby={`exercise-${item.id}`}
-            className="flex flex-col gap-2 rounded-sen-lg border border-sen-border-subtle p-3"
+            className={`flex flex-col gap-2 p-3 md:p-4 ${CARD}`}
           >
-            <div className="flex items-start gap-2">
+            <div className="flex items-start gap-3">
+              <IconTile icon={DumbbellIcon} tone="muscle" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <h2 id={`exercise-${item.id}`} className="font-semibold">
                   {name}
@@ -220,7 +243,7 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
       </Button>
 
       {confirm ? (
-        <div className="flex flex-col gap-3 rounded-sen-md border border-sen-border-subtle p-3">
+        <div className={`flex flex-col gap-3 p-4 ${CARD}`}>
           <p>
             {confirm === "discard"
               ? t("workout.discardConfirm")
@@ -288,6 +311,6 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
           setEditing(null);
         }}
       />
-    </section>
+    </div>
   );
 }

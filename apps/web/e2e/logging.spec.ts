@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+/** The figure under a label in a page's headline figures. */
+function stat(page: Page, label: string) {
+  return page
+    .locator("dt", { hasText: new RegExp(`^${label}$`) })
+    .locator("xpath=following-sibling::dd[1]");
+}
+
 test.use({ locale: "en-US" });
 
 async function addExercise(page: Page, query: string, name: string) {
@@ -24,8 +31,13 @@ test("logs a set in one tap and a heavier set in at most three", async ({ page }
   await first.getByRole("button", { name: "Set 1 done" }).click();
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("button", { name: "Finish workout" }).first().click();
-  await expect(page.getByText("1 working sets · volume 500 kg")).toBeVisible();
-  await page.getByRole("link", { name: "History" }).click();
+  await expect(stat(page, "Working sets")).toHaveText("1");
+  await expect(stat(page, "Volume")).toHaveText("500 kg");
+  // The workout page also links back to History; use the main navigation.
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "History" })
+    .click();
   await expect(page.getByRole("link", { name: /1 exercises · 1 sets · 500 kg/ })).toBeVisible();
   await page.getByRole("link", { name: "Train", exact: true }).click();
 
@@ -81,7 +93,7 @@ test("shows progress charts that pass axe in light and dark", async ({ page }) =
     await set.getByRole("button", { name: "Set 1 done" }).click();
     await page.getByRole("button", { name: "Finish workout" }).click();
     await page.getByRole("button", { name: "Finish workout" }).first().click();
-    await expect(page.getByText(/1 working sets/)).toBeVisible();
+    await expect(stat(page, "Working sets")).toHaveText("1");
     await page.getByRole("link", { name: "Train", exact: true }).click();
   }
   await page.goto("/library/builtin:bench-press");

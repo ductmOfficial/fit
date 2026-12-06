@@ -57,3 +57,10 @@ export function formatDate(date: Date, locale: Locale): string {
 export function minutesBetween(start: Date, end: Date): number {
   return Math.max(0, Math.round((end.getTime() - start.getTime()) / 60_000));
 }
+
+/** How long ago a day was, in words: "today", "yesterday", "3 days ago". */
+export function daysAgoText(date: Date, now: Date, locale: Locale): string {
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(now) - day(date)) / 86_400_000);
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
+}

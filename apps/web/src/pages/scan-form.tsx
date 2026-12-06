@@ -13,6 +13,7 @@ import { Button, Checkbox, Select, SelectItem, TextField } from "@ductmofficial/
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 
+import { PageTitle } from "../components/fitness";
 import { BodyNav } from "../components/body-nav";
 import { NumberInput, parseWhole } from "../components/number-input";
 import { useDbMutation, useScan, useSettings } from "../db/queries";
@@ -185,7 +186,7 @@ export function EditScanPage() {
   if (scan.isError || scan.data === null) {
     return (
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t("scanForm.editTitle")}</h1>
+        <PageTitle title={t("scanForm.editTitle")} />
         <p role="alert">{t("scanForm.notFound")}</p>
         <Link to="/body/scans" className="text-sen-accent-text underline">
           {t("scans.title")}
@@ -271,9 +272,11 @@ function ScanForm({ scan }: { readonly scan: Scan | null }) {
   return (
     <section aria-labelledby="scan-form-title" className="flex flex-col gap-4">
       <BodyNav />
-      <h1 id="scan-form-title" className="text-2xl font-semibold">
-        {scan ? t("scanForm.editTitle") : t("scanForm.newTitle")}
-      </h1>
+      <PageTitle
+        id="scan-form-title"
+        eyebrow={t("scans.heading")}
+        title={scan ? t("scanForm.editTitle") : t("scanForm.newTitle")}
+      />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <legend className="mb-2 text-lg font-semibold">{t("scanDetail.conditions")}</legend>

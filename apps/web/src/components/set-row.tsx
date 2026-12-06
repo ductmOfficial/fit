@@ -41,8 +41,8 @@ export function SetRow({
   return (
     <li
       aria-label={warmup ? t("set.warmupLabel", { number }) : t("set.label", { number })}
-      className={`grid grid-cols-[1.75rem_1fr_1fr_2.75rem] items-center gap-1.5 rounded-sen-md px-1 py-1 ${
-        done ? "bg-sen-surface" : ""
+      className={`grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem] items-center gap-1 sm:gap-1.5 rounded-sen-md px-1 py-1 ${
+        done ? "bg-[var(--fit-nav-active-bg)]" : ""
       }`}
     >
       {record ? (
@@ -68,8 +68,10 @@ export function SetRow({
         }}
         onEdit={onEdit}
       >
-        <span className="tabular-nums">{formatNumber(displayMass(set.weightG, unit), locale)}</span>
-        <span className="text-sen-sm text-sen-fg-muted"> {unit}</span>
+        <span className="block font-display text-base leading-tight font-semibold tabular-nums sm:text-lg">
+          {formatNumber(displayMass(set.weightG, unit), locale)}
+        </span>
+        <span className="block text-[0.6875rem] leading-none text-sen-fg-muted">{unit}</span>
       </Stepper>
       <Stepper
         less={t("set.fewerReps", { number })}
@@ -80,8 +82,12 @@ export function SetRow({
         }}
         onEdit={onEdit}
       >
-        <span className="tabular-nums">{set.reps}</span>
-        <span className="text-sen-sm text-sen-fg-muted"> {t("set.reps")}</span>
+        <span className="block font-display text-base leading-tight font-semibold tabular-nums sm:text-lg">
+          {set.reps}
+        </span>
+        <span className="block text-[0.6875rem] leading-none text-sen-fg-muted">
+          {t("set.reps")}
+        </span>
       </Stepper>
       <button
         type="button"

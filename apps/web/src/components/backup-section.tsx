@@ -3,6 +3,10 @@ import { Button } from "@ductmofficial/sen-ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
+import { DatabaseBackupIcon } from "lucide-react";
+
+import { IconTile } from "./fitness";
+import { CARD } from "./metrics";
 import { getDb } from "../db/client";
 import { invalidateData } from "../db/queries";
 import type { MessageKey } from "../i18n/messages";
@@ -62,10 +66,13 @@ export function BackupSection() {
   };
 
   return (
-    <section aria-labelledby="backup-title" className="flex flex-col gap-3">
-      <h2 id="backup-title" className="text-lg font-semibold">
-        {t("backup.title")}
-      </h2>
+    <section aria-labelledby="backup-title" className={`flex flex-col gap-3 p-4 md:p-5 ${CARD}`}>
+      <div className="flex min-h-11 items-center gap-2.5">
+        <IconTile icon={DatabaseBackupIcon} />
+        <h2 id="backup-title" className="text-base font-semibold">
+          {t("backup.title")}
+        </h2>
+      </div>
       <p className="text-sen-sm text-sen-fg-muted">{t("backup.note")}</p>
       <div className="flex flex-wrap gap-2">
         <Button
