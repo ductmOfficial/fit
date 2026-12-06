@@ -9,6 +9,10 @@
 /* Chart colours per theme, checked against each surface (lightness band, chroma, 3:1). Lean and
    fat bars carry white labels, so both keep 4.5:1 with white in either theme. */
 :root {
+  /* Page, card and hairline: cards sit a step above the page. */
+  --fit-page: #fafafa;
+  --fit-card: #ffffff;
+  --fit-line: #e4e4e7;
   --fit-chart-line: #2563eb;
   --fit-lean: #2563eb;
   --fit-fat: #c2410c;
@@ -22,6 +26,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --fit-page: #18181b;
+    --fit-card: #1f1f23;
+    --fit-line: #3f3f46;
     --fit-chart-line: #3b82f6;
     --fit-band: #14532d;
     --fit-loss: #f87171;
@@ -33,6 +40,9 @@
 }
 
 [data-theme="dark"] {
+  --fit-page: #18181b;
+  --fit-card: #1f1f23;
+  --fit-line: #3f3f46;
   --fit-chart-line: #3b82f6;
   --fit-band: #14532d;
   --fit-loss: #f87171;
@@ -48,7 +58,7 @@
   }
 
   body {
-    background-color: var(--sen-color-bg);
+    background-color: var(--fit-page);
     color: var(--sen-color-fg);
     font-family: var(--sen-font-family);
   }

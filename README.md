@@ -19,6 +19,9 @@ gym network, and offline once installed.
 - **Body metrics first**: the app opens on an overview of body composition reports, blood
   pressure and tape measurements: trends, the device's normal ranges, lean mass by region, goal
   progress with an estimate, and what is due to measure next. Each block opens its detail page.
+  On a desktop it is a dashboard with a sidebar and a side column for what is due and quick entry
+  of today's weight or a home blood pressure reading; on a phone, one column with the navigation at
+  the bottom.
 - **Body weight**: one value a day with a trend chart.
 - **Your data**: JSON backup and restore; sync between devices with a recovery code, encrypted
   before it leaves the device; kg or lb; English and Vietnamese; light and dark.
