@@ -37,6 +37,8 @@
   --sen-color-on-accent: #1a2e05;
   --sen-focus-ring-color: #4d7c0f;
   --fit-nav-active-bg: #ecfccb;
+  /* A list row under the pointer: light enough that coloured change text keeps 4.5:1. */
+  --fit-row-hover: #f4f4f5;
   --fit-nav-active-fg: #365314;
   --fit-trend: #4d7c0f;
   /* The hero stays dark in both themes. */
@@ -79,6 +81,7 @@
     --sen-color-on-accent: #1a2e05;
     --sen-focus-ring-color: #a3e635;
     --fit-nav-active-bg: #2d3a14;
+    --fit-row-hover: #27272a;
     --fit-nav-active-fg: #d9f99d;
     --fit-trend: #a3e635;
     --fit-hero: #0e0e10;
@@ -114,6 +117,7 @@
   --sen-color-on-accent: #1a2e05;
   --sen-focus-ring-color: #a3e635;
   --fit-nav-active-bg: #2d3a14;
+  --fit-row-hover: #27272a;
   --fit-nav-active-fg: #d9f99d;
   --fit-trend: #a3e635;
   --fit-hero: #0e0e10;

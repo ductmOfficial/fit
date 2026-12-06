@@ -62,7 +62,9 @@ phone, axe on every page in light and dark).
 
 At the end of P3 and P4, all code and tests are in place. Going live needs a Vercel project
 (root `apps/web`, Node.js 24.x) and, for sync, a Postgres database with `DATABASE_URL` and
-`SIGNUP_CODE` set (README, Deployment). Lighthouse has not been run against a deployment yet.
+`SIGNUP_CODE` set (README, Deployment). Lighthouse on the local production build scores 100
+for performance, accessibility, best practices and SEO on phone and desktop; it has not been
+run against a deployment yet.
 
 ## P5 · Body metrics
 
@@ -79,6 +81,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 9   | Fitness look: lime accent, hero, icons, report pages | `feat/fitness-look`          | ✅     |
 | 10  | Fitness look on every other page                     | `feat/fitness-pages`         | ✅     |
 | 11  | Count a new best once within a workout               | `fix/records-within-workout` | ✅     |
+| 12  | Quality pass: axe with sample data, Lighthouse, size | `test/quality-pass`          | ✅     |
 
 ## Decisions
 
@@ -108,6 +111,7 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | Self-hosted display font | Barlow Condensed from fontsource is precached with the app, so figures look the same offline |
 | Dark hero on overview pages only | Working pages (the library, forms, settings) keep a light title so the task stays in front |
 | Body pages use the full width | Form and chart sit side by side, and switching tabs no longer changes the page width |
+| A bundle budget in the build | First load 210 kB and any chunk 120 kB gzipped; PGlite's WebAssembly is a fixed cost and not counted |
 
 ## Issues
 
@@ -116,3 +120,6 @@ At the end of P3 and P4, all code and tests are in place. Going live needs a Ver
 | 2026-11-29 | Finishing a workout left the app on an empty workout page           | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync`           |
 | 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                               |
 | 2026-12-06 | Every set that repeated a new best was flagged as a record          | Sets were compared with earlier sessions only; `sessionRecords` also counts earlier sets of the workout |
+| 2026-12-06 | The links between reports were named differently from their text    | The words "Earlier report" are visually hidden text inside the link, not an `aria-label`                |
+| 2026-12-06 | `/robots.txt` returned the app page                                 | A real `robots.txt` in `public/`                                                                        |
+| 2026-12-06 | Coloured text in a list row under the pointer fell below 4.5:1      | Rows use a lighter hover colour, `--fit-row-hover`; the axe test hovers the first row                   |

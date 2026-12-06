@@ -58,7 +58,7 @@ function PickerList({ onPick }: Pick<ExercisePickerProps, "onPick">) {
           <li key={exercise.id}>
             <button
               type="button"
-              className="flex min-h-12 w-full flex-col items-start px-3 py-2 text-left hover:bg-sen-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sen-focus-ring"
+              className="flex min-h-12 w-full flex-col items-start px-3 py-2 text-left hover:bg-[var(--fit-row-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sen-focus-ring"
               onClick={() => {
                 onPick(exercise);
               }}

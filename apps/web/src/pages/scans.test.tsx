@@ -132,6 +132,8 @@ describe("body composition reports", () => {
     expect(within(compare).getByRole("row", { name: /Skeletal muscle/ })).toHaveTextContent(
       "−0.5 kg",
     );
+    // The link to the report before names it in words as well as by its short date.
+    expect(screen.getByRole("link", { name: /^Earlier report:/ })).toBeVisible();
     expect(later).toBeTypeOf("string");
   });
 
