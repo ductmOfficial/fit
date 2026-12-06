@@ -66,7 +66,11 @@ describe("body composition reports", () => {
     expect(fat).toHaveTextContent("High");
     expect(fat).toHaveTextContent("Normal –16 kg");
     expect(screen.getByRole("row", { name: /Suggested fat change/ })).toHaveTextContent("-6 kg");
-    expect(screen.getByRole("row", { name: /Trunk/ })).toHaveTextContent("27.1 kg");
+    const regions = screen.getByRole("region", { name: "By region" });
+    expect(within(regions).getByText("Trunk")).toBeVisible();
+    expect(within(regions).getByText("27.1 kg")).toBeVisible();
+    expect(within(regions).getByRole("img", { name: /Body seen from the front/ })).toBeVisible();
+    expect(within(regions).getByText("Lean mass per region.")).toBeVisible();
     expect(screen.getByText("Add another report to compare.")).toBeVisible();
 
     const [saved] = await listScans(db);
@@ -106,7 +110,11 @@ describe("body composition reports", () => {
     );
     const user = userEvent.setup();
     await renderAt("/body/scans");
-    await user.click(await screen.findByRole("link", { name: /Nov 1, 2026/ }));
+    expect(await screen.findByRole("img", { name: /Weight/ })).toBeVisible();
+    const latestRow = screen.getByRole("link", { name: /Nov 1, 2026/ });
+    expect(latestRow).toHaveTextContent("Latest");
+    expect(latestRow).toHaveTextContent("Different conditions from the report before");
+    await user.click(latestRow);
     expect(await screen.findByRole("heading", { level: 1, name: /Nov 1, 2026/ })).toBeVisible();
 
     const change = screen.getByRole("status");
@@ -120,8 +128,8 @@ describe("body composition reports", () => {
     ]) {
       expect(within(note).getByText(reason)).toBeVisible();
     }
-    // The last such row is in the comparison table.
-    expect(screen.getAllByRole("row", { name: /Skeletal muscle/ }).at(-1)).toHaveTextContent(
+    const compare = screen.getByRole("region", { name: "Compare with" });
+    expect(within(compare).getByRole("row", { name: /Skeletal muscle/ })).toHaveTextContent(
       "−0.5 kg",
     );
     expect(later).toBeTypeOf("string");

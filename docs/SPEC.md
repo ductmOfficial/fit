@@ -61,21 +61,32 @@ Goals:
 
 ### Layout and style
 
-| Width        | Navigation              | Content                                                                          |
-| ------------ | ----------------------- | -------------------------------------------------------------------------------- |
-| Under 768 px | Bottom bar, thumb reach | One column                                                                       |
-| 768–1279 px  | Top bar                 | Metrics in two columns                                                           |
-| 1280 px up   | Sidebar, 240 px, sticky | Metrics main column plus a 320 px side column, up to 1536 px; other pages 896 px |
+| Width        | Navigation              | Content                                                                                                                           |
+| ------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Under 768 px | Bottom bar, thumb reach | One column                                                                                                                        |
+| 768–1279 px  | Top bar                 | Metrics in two columns                                                                                                            |
+| 1280 px up   | Sidebar, 240 px, sticky | Metrics main column plus a 320 px side column, up to 1536 px; report list and report pages use the full width; other pages 896 px |
 
 The metrics rows follow the width of the main column, not the screen: one column under 672 px, two
 from 672 px, weighted side by side from 896 px.
 
-Sen UI's system font and neutrals. Cards sit one step above the page (`--fit-page`, `--fit-card`,
-`--fit-line`): 12 px corners, 1 px hairline, no shadow, 20 px padding, 24 px between cards on a
-desktop. Type: page title 28/600, headline numbers 32/600 with tabular digits, card titles 16/600,
-body 14, notes 13 muted. Colour carries meaning only: blue for data and lean mass, orange for fat
-and out of range, green for good or reached, red for lean mass lost. One primary button a page;
-targets stay 44 px on every screen.
+Sen UI's system font and neutrals, with Barlow Condensed (self-hosted, OFL) for headline numbers
+and hero titles. Cards sit one step above the page (`--fit-page`, `--fit-card`, `--fit-line`):
+16 px corners, 1 px hairline, no shadow, 20 px padding, 24 px between cards on a desktop. Type: page
+title 28/600, headline numbers 32–48/700 condensed with tabular digits, card titles 16/600, body 14,
+notes 13 muted.
+
+The accent is lime (`#a3e635`), used for fills, the active navigation item and focus rings; as text
+on a light page it is the darker `#3f6212`. Colour otherwise carries meaning only: blue for data and
+lean mass, orange for fat and out of range, green for good or reached, red for lean mass lost. Every
+card title has an icon tile in the colour of what it holds (fat orange, muscle blue, heart red, goal
+lime).
+
+The report pages open on a dark hero that stays dark in both themes: an eyebrow, the title, the key
+figures and a drawn SVG of barbell plates with a rising line (no photo, nothing to license, works
+offline). It fades out behind the text and is laid out by the hero's own width. A report's regions
+are shown on a front-view body figure, each region shaded by its lean gain. One primary button a
+page; targets stay 44 px on every screen.
 
 ## 5. Data model
 
@@ -216,9 +227,13 @@ up to five regional rows (`body_scan_segment`: arms, trunk, legs).
 
 - Saving a report also saves its weight as that day's body weight when the day has none yet
   (a checkbox, on by default).
-- Screens: list, detail (each value against the device's range, regions), comparison of two reports
-  including the quality of the weight change (share of fat and lean in it), and an entry form with
-  the optional fields folded away.
+- Screens: list (hero with fat and muscle change since the first report and when the next is due,
+  trend lines for weight, fat, muscle and body fat, then the reports, newest first, with the change
+  from the one before and a flag when conditions differ), detail (hero with conditions and the four
+  key figures, each value against the device's range, regions on a body figure, energy, the blood
+  pressure taken at the station, the device's goal, and all values grouped), comparison of two
+  reports including the quality of the weight change (share of fat and lean in it), and an entry
+  form with the optional fields folded away.
 - Two reports taken with a different device version or in different conditions are flagged as not
   directly comparable.
 

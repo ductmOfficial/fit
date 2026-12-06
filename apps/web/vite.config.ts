@@ -57,7 +57,7 @@ export default defineConfig({
       workbox: {
         // The database runtime (WebAssembly and data, about 15 MB) is precached with the app, so
         // it opens offline right after the first visit.
-        globPatterns: ["**/*.{js,mjs,css,html,svg,png,wasm,data,webmanifest}"],
+        globPatterns: ["**/*.{js,mjs,css,html,svg,png,woff2,wasm,data,webmanifest}"],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/api\//],
