@@ -1,4 +1,4 @@
-import { stepLoad } from "@fit/core";
+import { sessionRecords, stepLoad } from "@fit/core";
 import {
   addExerciseToWorkout,
   addSet,
@@ -170,6 +170,11 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
       {detail.exercises.map((item) => {
         const name = exerciseName(item.exercise, locale);
         const numbers = numberSets(item.sets);
+        // Only done sets count, in order: a repeat of a new best is not a second record.
+        const records = sessionRecords(
+          item.sets.filter((s) => s.doneAt !== null),
+          item.recordsBefore,
+        );
         return (
           <article
             key={item.id}
@@ -204,7 +209,7 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
                     set={set}
                     number={number}
                     unit={unit}
-                    recordsBefore={item.recordsBefore}
+                    record={records.has(set)}
                     onStep={(field, direction) => {
                       stepSet.mutate({ setId: set.id, field, direction });
                     }}

@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { NO_RECORDS, recordsBeaten, recordsOf, sessionStats } from "./records.js";
+import { NO_RECORDS, recordsBeaten, recordsOf, sessionRecords, sessionStats } from "./records.js";
 import type { SetLoad } from "./volume.js";
 
 const w = (kg: number, reps: number): SetLoad => ({ weightG: kg * 1000, reps, kind: "working" });
@@ -57,6 +57,37 @@ describe("recordsBeaten", () => {
     expect(recordsBeaten(w(40, 20), NO_RECORDS)).toEqual(["heaviest"]);
     expect(recordsBeaten(warm(200, 1), before)).toEqual([]);
     expect(recordsBeaten(w(0, 20), before)).toEqual([]);
+  });
+});
+
+describe("sessionRecords", () => {
+  const before = recordsOf([[w(100, 5)]]); // heaviest 100, 1RM 116.7
+
+  it("counts a new best once, not on every set that repeats it", () => {
+    const sets = [w(105, 5), w(105, 5), w(105, 4)];
+    const records = sessionRecords(sets, before);
+    expect(sets.map((s) => records.get(s) ?? [])).toEqual([["heaviest", "oneRepMax"], [], []]);
+  });
+
+  it("counts each set that beats the ones before it in the session", () => {
+    const sets = [warm(60, 10), w(102.5, 3), w(100, 8), w(105, 1), w(90, 5)];
+    const records = sessionRecords(sets, before);
+    expect(sets.map((s) => records.get(s) ?? [])).toEqual([
+      [],
+      ["heaviest"],
+      ["oneRepMax"], // 100 × 8 → 126.7 kg
+      ["heaviest"],
+      [],
+    ]);
+  });
+
+  it("starts from nothing in the first session", () => {
+    const sets = [w(40, 8), w(40, 8), w(45, 8)];
+    expect(sets.map((s) => sessionRecords(sets, NO_RECORDS).get(s) ?? [])).toEqual([
+      ["heaviest", "oneRepMax"],
+      [],
+      ["heaviest", "oneRepMax"],
+    ]);
   });
 });
 

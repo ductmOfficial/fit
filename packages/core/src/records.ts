@@ -55,6 +55,31 @@ export function recordsBeaten(set: SetLoad, before: Records): RecordKind[] {
   return beaten;
 }
 
+/**
+ * The records each set of one session sets, in the order they were lifted. A set counts only if it
+ * beats `before` and every earlier set of the session too, so three sets of the same new heaviest
+ * load make one record, not three. Sets that set nothing are left out.
+ */
+export function sessionRecords<T extends SetLoad>(
+  sets: readonly T[],
+  before: Records,
+): Map<T, RecordKind[]> {
+  const result = new Map<T, RecordKind[]>();
+  let best = before;
+  for (const set of sets) {
+    const beaten = recordsBeaten(set, best);
+    if (beaten.length === 0) continue;
+    result.set(set, beaten);
+    const oneRepMax = estimateOneRepMax(set.weightG, set.reps);
+    best = {
+      ...best,
+      heaviestG: beaten.includes("heaviest") ? set.weightG : best.heaviestG,
+      bestOneRepMaxG: beaten.includes("oneRepMax") ? oneRepMax : best.bestOneRepMaxG,
+    };
+  }
+  return result;
+}
+
 /** Per-session numbers for charts: best estimated 1RM and total volume. */
 export function sessionStats(sets: readonly SetLoad[]): {
   oneRepMaxG: number | null;

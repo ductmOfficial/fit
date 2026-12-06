@@ -1,4 +1,4 @@
-import { recordsBeaten, rpeFromTenths, totalVolume } from "@fit/core";
+import { rpeFromTenths, sessionRecords, totalVolume } from "@fit/core";
 import { DEFAULT_SETTINGS, discardWorkout } from "@fit/db";
 import { Button } from "@ductmofficial/sen-ui";
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router";
@@ -71,11 +71,11 @@ export function WorkoutDetailPage() {
   const title =
     templates.data?.find((tpl) => tpl.id === workout.templateId)?.name ?? t("detail.title");
 
-  const records = exercises.reduce(
-    (count, item) =>
-      count + item.sets.filter((set) => recordsBeaten(set, item.recordsBefore).length > 0).length,
-    0,
+  // A repeat of a new best within the workout is not a second record.
+  const recordSets = new Map(
+    exercises.map((item) => [item.id, sessionRecords(item.sets, item.recordsBefore)]),
   );
+  const records = [...recordSets.values()].reduce((count, found) => count + found.size, 0);
   const minutes = minutesBetween(workout.startedAt, end);
 
   return (
@@ -199,7 +199,7 @@ export function WorkoutDetailPage() {
                       {t("detail.warmup")}
                     </span>
                   )}
-                  {recordsBeaten(set, item.recordsBefore).length > 0 && (
+                  {recordSets.get(item.id)?.has(set) && (
                     <span className="inline-flex items-center gap-1 rounded-sen-full bg-[var(--fit-nav-active-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--fit-nav-active-fg)]">
                       <TrophyIcon aria-hidden="true" className="size-3.5" />
                       {t("set.record")}

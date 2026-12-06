@@ -18,6 +18,7 @@ export {
   NO_RECORDS,
   recordsBeaten,
   recordsOf,
+  sessionRecords,
   sessionStats,
   type RecordKind,
   type Records,
