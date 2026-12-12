@@ -16,6 +16,7 @@ import { useState, type SubmitEvent } from "react";
 import { PageTitle } from "../components/fitness";
 import { BodyNav } from "../components/body-nav";
 import { NumberInput, parseWhole } from "../components/number-input";
+import { ScanImportPanel } from "../components/scan-import-panel";
 import { useDbMutation, useScan, useSettings } from "../db/queries";
 import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
@@ -23,11 +24,12 @@ import { parseDecimal } from "../lib/format";
 import {
   SCAN_FIELDS,
   scanField,
-  toDisplay,
+  toFieldText,
   toStored,
   unitOf,
   type ScanField,
 } from "../lib/scan-fields";
+import type { ScanImport } from "../lib/scan-import";
 import type { Scan } from "@fit/db";
 import type { MassUnit } from "@fit/core";
 
@@ -65,10 +67,7 @@ function toLocalInput(date: Date): string {
 
 const MASS_FIELD = scanField("leanMassG");
 
-function shown(field: ScanField, stored: number | null | undefined, unit: MassUnit): string {
-  if (stored === null || stored === undefined) return "";
-  return String(Number(toDisplay(field, stored, unit).toFixed(field.decimals)));
-}
+const shown = toFieldText;
 
 function toDraft(scan: Scan | null, unit: MassUnit): Draft {
   const values: Record<string, string> = {};
@@ -246,6 +245,32 @@ function ScanForm({ scan }: { readonly scan: Scan | null }) {
     }));
   };
 
+  /** Takes what a filled template gave, keeping everything it left empty. */
+  const applyImport = (data: ScanImport) => {
+    setErrorField(null);
+    setDraft((d) => ({
+      ...d,
+      when: data.when ?? d.when,
+      device: data.device ?? d.device,
+      version: data.version ?? d.version,
+      location: data.location ?? d.location,
+      bodyType: data.bodyType ?? d.bodyType,
+      fasted: data.fasted ?? d.fasted,
+      caffeine: data.caffeine ?? d.caffeine,
+      values: { ...d.values, ...data.values },
+      ranges: Object.fromEntries(
+        Object.entries(d.ranges).map(([key, range]) => [
+          key,
+          { ...range, ...data.ranges[key as keyof typeof data.ranges] },
+        ]),
+      ),
+      segments: Object.fromEntries(
+        BODY_REGIONS.map((region) => [region, { ...d.segments[region], ...data.segments[region] }]),
+      ) as Record<BodyRegion, SegmentDraft>,
+      bp: { ...d.bp, ...data.bp },
+    }));
+  };
+
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = fromDraft(draft, unit);
@@ -277,6 +302,7 @@ function ScanForm({ scan }: { readonly scan: Scan | null }) {
         eyebrow={t("scans.heading")}
         title={scan ? t("scanForm.editTitle") : t("scanForm.newTitle")}
       />
+      {!scan && <ScanImportPanel unit={unit} onImport={applyImport} />}
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <legend className="mb-2 text-lg font-semibold">{t("scanDetail.conditions")}</legend>

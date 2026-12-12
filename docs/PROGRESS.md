@@ -82,6 +82,7 @@ run against a deployment yet.
 | 10  | Fitness look on every other page                     | `feat/fitness-pages`         | ✅     |
 | 11  | Count a new best once within a workout               | `fix/records-within-workout` | ✅     |
 | 12  | Quality pass: axe with sample data, Lighthouse, size | `test/quality-pass`          | ✅     |
+| 13  | Fill a report from a template filled in elsewhere    | `feat/scan-import`           | ✅     |
 
 ## P8 · Training plans
 
@@ -119,6 +120,7 @@ run against a deployment yet.
 | Dark hero on overview pages only | Working pages (the library, forms, settings) keep a light title so the task stays in front |
 | Body pages use the full width | Form and chart sit side by side, and switching tabs no longer changes the page width |
 | Double progression, computed when read | Top of the rep range on every set adds one load step; the suggestion is worked out again from the last session and the template, so no column is needed |
+| Report import fills the form, never saves | A misread value from an AI assistant is caught by the person checking it and by the form's own limits; no AI service is called |
 | A bundle budget in the build | First load 210 kB and any chunk 120 kB gzipped; PGlite's WebAssembly is a fixed cost and not counted |
 
 ## Issues

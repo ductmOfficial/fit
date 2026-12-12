@@ -569,6 +569,25 @@ const en = {
   "workout.progression": "Up {amount}",
   "workout.progressionWhy":
     "Every set reached {reps} reps last time, so the load goes up one step.",
+  "scanImport.title": "Fill from a template",
+  "scanImport.intro":
+    "Copy the template, ask an AI assistant to fill it in from your report (the PDF or the station's page), then paste its answer here. The form below is filled for you to check; nothing is saved until you press Save.",
+  "scanImport.copy": "Copy template",
+  "scanImport.copied": "Template copied.",
+  "scanImport.copyFailed": "Could not copy. Select the template below and copy it.",
+  "scanImport.template": "Template",
+  "scanImport.paste": "Filled template",
+  "scanImport.fill": "Fill the form",
+  "scanImport.filled": "Values filled: {count}. Check them, then save.",
+  "scanImport.skipped": "Left out:",
+  "scanImport.reason.number": "not a number",
+  "scanImport.reason.negative": "below zero",
+  "scanImport.reason.date": "not a date and time",
+  "scanImport.reason.unknown": "not in the template",
+  "scanImport.error.json": "No template found. Paste the whole answer, from { to }.",
+  "scanImport.error.empty": "The template has no values yet.",
+  "scanImport.brief":
+    'Fill in this template from the body composition report I attach (a PDF or the station\'s web page). Answer with the JSON only and keep every key. Use the units in the key names (kg, cm, %, L, kcal) and a dot for decimals. Write null for anything the report does not show; do not guess or calculate. Each entry in "ranges" is the normal range printed for that value, as [low, high]. "regions" holds the segmental analysis: lean and fat mass per arm, leg and the trunk, and the lean imbalance in % where shown. The suggested changes (keys ending in _change_kg) are negative for a decrease. measured_at is "YYYY-MM-DD HH:mm"; fasted is true, false or null. What each key means:',
 } as const satisfies Record<`equipment.${Equipment}` | `muscle.${MuscleGroup}`, string> &
   Record<string, string>;
 
@@ -1138,6 +1157,25 @@ const vi: Record<MessageKey, string> = {
   "settings.look": "Ngôn ngữ và giao diện",
   "workout.progression": "Tăng {amount}",
   "workout.progressionWhy": "Buổi trước mọi set đều đạt {reps} rep, nên tạ tăng một bước.",
+  "scanImport.title": "Điền từ mẫu",
+  "scanImport.intro":
+    "Chép mẫu, nhờ trợ lý AI điền theo phiếu đo (file PDF hoặc trang web của trạm), rồi dán câu trả lời vào đây. Form bên dưới được điền sẵn để bạn soát; chưa có gì được lưu cho đến khi bấm Lưu.",
+  "scanImport.copy": "Chép mẫu",
+  "scanImport.copied": "Đã chép mẫu.",
+  "scanImport.copyFailed": "Không chép được. Hãy chọn mẫu bên dưới rồi chép.",
+  "scanImport.template": "Mẫu",
+  "scanImport.paste": "Mẫu đã điền",
+  "scanImport.fill": "Điền vào form",
+  "scanImport.filled": "Đã điền {count} giá trị. Soát lại rồi bấm Lưu.",
+  "scanImport.skipped": "Bỏ qua:",
+  "scanImport.reason.number": "không phải số",
+  "scanImport.reason.negative": "nhỏ hơn 0",
+  "scanImport.reason.date": "không phải ngày giờ",
+  "scanImport.reason.unknown": "không có trong mẫu",
+  "scanImport.error.json": "Không thấy mẫu. Hãy dán toàn bộ câu trả lời, từ { đến }.",
+  "scanImport.error.empty": "Mẫu chưa có giá trị nào.",
+  "scanImport.brief":
+    'Hãy điền mẫu này theo phiếu phân tích thành phần cơ thể tôi gửi kèm (file PDF hoặc trang web của trạm). Chỉ trả lời bằng JSON và giữ nguyên mọi khoá. Dùng đơn vị ghi trong tên khoá (kg, cm, %, L, kcal) và dấu chấm cho số thập phân. Ghi null cho mục phiếu không có; không đoán, không tự tính. Mỗi mục trong "ranges" là khoảng chuẩn in cạnh giá trị đó, dạng [thấp, cao]. "regions" là phân tích theo vùng: khối nạc và khối mỡ của từng tay, chân và thân, cùng độ lệch nạc (%) nếu có. Các mức điều chỉnh (khoá kết thúc bằng _change_kg) là số âm khi cần giảm. measured_at dạng "YYYY-MM-DD HH:mm"; fasted là true, false hoặc null. Ý nghĩa từng khoá:',
 };
 
 export const MESSAGES = { en, vi } as const;

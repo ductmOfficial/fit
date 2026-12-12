@@ -254,6 +254,12 @@ up to five regional rows (`body_scan_segment`: arms, trunk, legs).
   form with the optional fields folded away.
 - Two reports taken with a different device version or in different conditions are flagged as not
   directly comparable.
+- Filling a report from a template: the entry form offers a JSON template (`fit-body-scan/1`) with
+  a short brief and what each key means in English and Vietnamese, to copy for an AI assistant to
+  fill in from the station's PDF or web page. The filled template is pasted back and fills the
+  form, never saves it: keys carry the station's units (kg, cm, %, L, kcal) and become the reader's
+  unit, code fences and text around the JSON are ignored, and anything unreadable (not a number,
+  below zero, not a date, an unknown key) is left out and listed. The app calls no AI service.
 
 ### 13.2 Blood pressure
 

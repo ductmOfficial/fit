@@ -24,6 +24,9 @@ gym network, and offline once installed.
   On a desktop it is a dashboard with a sidebar and a side column for what is due and quick entry
   of today's weight or a home blood pressure reading; on a phone, one column with the navigation at
   the bottom.
+- **Report entry from a template**: copy a JSON template, have an AI assistant fill it in from the
+  station's PDF or web page, and paste the answer back. It fills the form for a check before
+  saving; values it cannot read are listed, not guessed.
 - **Body weight**: one value a day with a trend chart.
 - **Your data**: JSON backup and restore; sync between devices with a recovery code, encrypted
   before it leaves the device; kg or lb; English and Vietnamese; light and dark.
