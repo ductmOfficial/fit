@@ -5,6 +5,7 @@ import { builtinExerciseId } from "./builtin-exercises";
 import type { Db } from "./client";
 import { InvalidInputError } from "./exercises";
 import { setEntry, workout } from "./schema";
+import { saveSettings } from "./settings";
 import { createTemplate } from "./templates";
 import { memoryDb } from "./test-utils";
 import {
@@ -105,6 +106,32 @@ describe("starting a workout", () => {
     const [benchItem] = (await detail(id)).exercises;
     expect(benchItem?.previous).toEqual([{ weightG: 102_500, reps: 5 }]);
     expect(benchItem?.sets.map((s) => s.weightG)).toEqual([102_500, 102_500, 102_500]);
+    expect(benchItem?.progression).toBeNull();
+  });
+
+  it("adds a load step when every set reached the top of the rep range", async () => {
+    const sessions = [
+      [100, 8],
+      [100, 8],
+      [100, 9],
+    ] satisfies [number, number][];
+    await benchSession(sessions, "2026-11-20");
+    await saveSettings(db, { loadStep: { kg: 5, lb: 5 } });
+    const id = await startWorkout(db, { templateId: await pushTemplate() });
+    const [benchItem, dipItem] = (await detail(id)).exercises;
+    expect(benchItem?.sets.map((s) => [s.weightG, s.reps])).toEqual([
+      [105_000, 5],
+      [105_000, 5],
+      [105_000, 5],
+    ]);
+    expect(benchItem?.progression).toEqual({ fromG: 100_000, toG: 105_000, reps: 8, nextReps: 5 });
+    // No rep target, no suggestion.
+    expect(dipItem?.progression).toBeNull();
+
+    const [first] = benchItem?.sets ?? [];
+    if (first) await updateSet(db, first.id, { done: true });
+    await finishWorkout(db, id, new Date());
+    expect((await detail(id)).exercises[0]?.progression).toBeNull();
   });
 });
 

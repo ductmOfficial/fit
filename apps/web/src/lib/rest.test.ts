@@ -14,6 +14,7 @@ function detail(exercises: { restS: number; done: (number | null)[] }[]): Workou
       exercise: {} as WorkoutDetail["exercises"][number]["exercise"],
       previous: [],
       recordsBefore: NO_RECORDS,
+      progression: null,
       sets: e.done.map((ms, j) => ({
         id: `s${String(i)}-${String(j)}`,
         workoutExerciseId: `we${String(i)}`,

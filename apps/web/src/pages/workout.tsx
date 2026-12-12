@@ -14,7 +14,14 @@ import {
 } from "@fit/db";
 import { Button } from "@ductmofficial/sen-ui";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CircleCheckIcon, DumbbellIcon, PlusIcon, TimerIcon, XIcon } from "lucide-react";
+import {
+  CircleCheckIcon,
+  DumbbellIcon,
+  PlusIcon,
+  TimerIcon,
+  TrendingUpIcon,
+  XIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { ExercisePicker } from "../components/exercise-picker";
@@ -188,6 +195,23 @@ function ActiveWorkout({ detail }: { readonly detail: WorkoutDetail }) {
                   {name}
                 </h2>
                 <p className="text-sen-sm text-sen-fg-muted">{lastTime(item)}</p>
+                {item.progression && (
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sen-sm">
+                    <span className="inline-flex items-center gap-1 rounded-sen-full bg-[var(--fit-nav-active-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--fit-nav-active-fg)]">
+                      <TrendingUpIcon aria-hidden="true" className="size-3.5" />
+                      {t("workout.progression", {
+                        amount: formatLoad(
+                          item.progression.toG - item.progression.fromG,
+                          unit,
+                          locale,
+                        ),
+                      })}
+                    </span>
+                    <span className="text-sen-fg-muted">
+                      {t("workout.progressionWhy", { reps: item.progression.reps })}
+                    </span>
+                  </p>
+                )}
               </div>
               <button
                 type="button"

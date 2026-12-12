@@ -40,10 +40,7 @@ const PAGES: Record<string, Visit> = {
   "/today": open("/today"),
   "/workout": async (page) => {
     await page.goto("/today");
-    await page
-      .getByRole("button", { name: /^Start / })
-      .first()
-      .click();
+    await page.getByRole("button", { name: /^(Start|Bắt đầu) Legs$/ }).click();
     await expect(page).toHaveURL(/\/workout$/);
   },
   "/history": hover("/history", HISTORY_ROW),
@@ -60,24 +57,31 @@ const PAGES: Record<string, Visit> = {
   "/settings": open("/settings"),
 };
 
-test.use({ locale: "en-US" });
+/** Every page in English in both themes, and in Vietnamese, whose longer labels differ. */
+const RUNS = [
+  { locale: "en-US", colorScheme: "light" },
+  { locale: "en-US", colorScheme: "dark" },
+  { locale: "vi-VN", colorScheme: "light" },
+] as const;
 
-for (const colorScheme of ["light", "dark"] as const) {
-  for (const [name, visit] of Object.entries(PAGES)) {
-    test(`${name} with sample data has no accessibility violations (${colorScheme})`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto("/?demo");
-      await expect(page.getByRole("region", { name: "Demo" })).toBeVisible();
-      await visit(page);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("region", { name: "Demo" })).toBeVisible();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-        .analyze();
-      expect(violations).toEqual([]);
-    });
-  }
+for (const { locale, colorScheme } of RUNS) {
+  test.describe(`${locale}, ${colorScheme}`, () => {
+    test.use({ locale });
+    for (const [name, visit] of Object.entries(PAGES)) {
+      test(`${name} with sample data has no accessibility violations`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.goto("/?demo");
+        await expect(page.getByRole("region", { name: "Demo" })).toBeVisible();
+        await visit(page);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(page.getByRole("region", { name: "Demo" })).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+        await expect(page.locator("html")).toHaveAttribute("lang", locale.slice(0, 2));
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(violations).toEqual([]);
+      });
+    }
+  });
 }

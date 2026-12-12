@@ -112,7 +112,7 @@ export async function seedDemo(db: Db, now: Date = new Date()): Promise<void> {
       exerciseId: builtinExerciseId(lift.key),
       targetSets: 3,
       repsMin: lift.reps,
-      repsMax: lift.reps + 2,
+      repsMax: lift.reps,
       restS: lift.stepKg >= 2.5 ? 180 : 90,
     }));
     templates.push({

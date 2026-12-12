@@ -13,6 +13,12 @@ export {
 } from "./units.js";
 export { setVolume, totalVolume, type SetKind, type SetLoad } from "./volume.js";
 export { nextSetValues, prefillSets, type RepTarget, type SetValues } from "./prefill.js";
+export {
+  progressedSets,
+  suggestProgression,
+  type Progression,
+  type ProgressionTarget,
+} from "./progression.js";
 export { assertNonNegativeInteger } from "./assert.js";
 export {
   NO_RECORDS,

@@ -566,6 +566,9 @@ const en = {
   "settings.eyebrow": "This device",
   "settings.training": "Training",
   "settings.look": "Language and theme",
+  "workout.progression": "Up {amount}",
+  "workout.progressionWhy":
+    "Every set reached {reps} reps last time, so the load goes up one step.",
 } as const satisfies Record<`equipment.${Equipment}` | `muscle.${MuscleGroup}`, string> &
   Record<string, string>;
 
@@ -1133,6 +1136,8 @@ const vi: Record<MessageKey, string> = {
   "settings.eyebrow": "Thiết bị này",
   "settings.training": "Tập luyện",
   "settings.look": "Ngôn ngữ và giao diện",
+  "workout.progression": "Tăng {amount}",
+  "workout.progressionWhy": "Buổi trước mọi set đều đạt {reps} rep, nên tạ tăng một bước.",
 };
 
 export const MESSAGES = { en, vi } as const;

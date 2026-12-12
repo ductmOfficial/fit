@@ -2,7 +2,10 @@ import {
   assertNonNegativeInteger,
   nextSetValues,
   prefillSets,
+  progressedSets,
   recordsOf,
+  suggestProgression,
+  type Progression,
   type Records,
   type SetLoad,
   type SetValues,
@@ -20,6 +23,7 @@ import {
   type SetEntry,
   type Workout,
 } from "./schema";
+import { getSettings } from "./settings";
 import { DEFAULT_REST_S, DEFAULT_TARGET_SETS, getTemplate } from "./templates";
 
 export interface WorkoutExerciseDetail {
@@ -32,6 +36,11 @@ export interface WorkoutExerciseDetail {
   readonly previous: readonly SetValues[];
   /** Records from sessions that started before this workout, to spot new ones. */
   readonly recordsBefore: Records;
+  /**
+   * The load increase the template's rep target suggested when this workout started; only for a
+   * workout in progress.
+   */
+  readonly progression: Progression | null;
 }
 
 export interface ExerciseSession {
@@ -166,6 +175,7 @@ export async function startWorkout(db: DbOrTx, options: StartWorkoutOptions = {}
   const active = await getActiveWorkout(db);
   if (active) return active.id;
   const template = options.templateId ? await getTemplate(db, options.templateId) : undefined;
+  const { unit, loadStep } = await getSettings(db);
   const id = newId();
   await db.transaction(async (tx) => {
     await tx.insert(workout).values({
@@ -183,7 +193,12 @@ export async function startWorkout(db: DbOrTx, options: StartWorkoutOptions = {}
         restS: item.restS,
       });
       const previous = await lastSessionSets(tx, item.exerciseId, id);
-      await insertSets(tx, workoutExerciseId, prefillSets(previous, item.targetSets, item));
+      const target = { ...item, sets: item.targetSets };
+      await insertSets(
+        tx,
+        workoutExerciseId,
+        progressedSets(previous, target, unit, loadStep[unit]),
+      );
     }
   });
   return id;
@@ -215,20 +230,28 @@ export async function getWorkout(db: DbOrTx, id: string): Promise<WorkoutDetail 
             ),
           )
           .orderBy(asc(setEntry.position));
+  const active = row.endedAt === null;
+  const template = active && row.templateId ? await getTemplate(db, row.templateId) : undefined;
+  const { unit, loadStep } = await getSettings(db);
   const details: WorkoutExerciseDetail[] = [];
   for (const { item, exercise: ex } of exercises) {
+    const previous = await lastSessionSets(db, ex.id, id);
+    const goal = template?.items.find((t) => t.exerciseId === ex.id);
     details.push({
       id: item.id,
       position: item.position,
       restS: item.restS,
       exercise: ex,
       sets: sets.filter((s) => s.workoutExerciseId === item.id),
-      previous: await lastSessionSets(db, ex.id, id),
+      previous,
       recordsBefore: recordsOf(
         (await exerciseSessions(db, ex.id, { startedAt: row.startedAt, workoutId: id })).map(
           (session) => session.sets,
         ),
       ),
+      progression: goal
+        ? suggestProgression(previous, { ...goal, sets: goal.targetSets }, unit, loadStep[unit])
+        : null,
     });
   }
   return { workout: row, exercises: details };
