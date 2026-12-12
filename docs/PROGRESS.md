@@ -83,6 +83,13 @@ run against a deployment yet.
 | 11  | Count a new best once within a workout               | `fix/records-within-workout` | ✅     |
 | 12  | Quality pass: axe with sample data, Lighthouse, size | `test/quality-pass`          | ✅     |
 
+## P8 · Training plans
+
+| #   | Step                                               | Branch             | Status |
+| --- | -------------------------------------------------- | ------------------ | ------ |
+| 1   | Progression suggestions: one load step up, and why | `feat/progression` | ✅     |
+| 2   | Weekly programs                                    | `feat/programs`    | ⬜     |
+
 ## Decisions
 
 | Decision                                           | Reason                                                                                 |
@@ -111,15 +118,17 @@ run against a deployment yet.
 | Self-hosted display font | Barlow Condensed from fontsource is precached with the app, so figures look the same offline |
 | Dark hero on overview pages only | Working pages (the library, forms, settings) keep a light title so the task stays in front |
 | Body pages use the full width | Form and chart sit side by side, and switching tabs no longer changes the page width |
+| Double progression, computed when read | Top of the rep range on every set adds one load step; the suggestion is worked out again from the last session and the template, so no column is needed |
 | A bundle budget in the build | First load 210 kB and any chunk 120 kB gzipped; PGlite's WebAssembly is a fixed cost and not counted |
 
 ## Issues
 
-| Date       | Issue                                                               | Fix                                                                                                     |
-| ---------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 2026-11-29 | Finishing a workout left the app on an empty workout page           | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync`           |
-| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit) | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                               |
-| 2026-12-06 | Every set that repeated a new best was flagged as a record          | Sets were compared with earlier sessions only; `sessionRecords` also counts earlier sets of the workout |
-| 2026-12-06 | The links between reports were named differently from their text    | The words "Earlier report" are visually hidden text inside the link, not an `aria-label`                |
-| 2026-12-06 | `/robots.txt` returned the app page                                 | A real `robots.txt` in `public/`                                                                        |
-| 2026-12-06 | Coloured text in a list row under the pointer fell below 4.5:1      | Rows use a lighter hover colour, `--fit-row-hover`; the axe test hovers the first row                   |
+| Date       | Issue                                                                     | Fix                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Finishing a workout left the app on an empty workout page                 | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync`                                          |
+| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit)       | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                                                              |
+| 2026-12-06 | Every set that repeated a new best was flagged as a record                | Sets were compared with earlier sessions only; `sessionRecords` also counts earlier sets of the workout                                |
+| 2026-12-06 | The links between reports were named differently from their text          | The words "Earlier report" are visually hidden text inside the link, not an `aria-label`                                               |
+| 2026-12-06 | `/robots.txt` returned the app page                                       | A real `robots.txt` in `public/`                                                                                                       |
+| 2026-12-06 | Coloured text in a list row under the pointer fell below 4.5:1            | Rows use a lighter hover colour, `--fit-row-hover`; the axe test hovers the first row                                                  |
+| 2026-12-06 | In Vietnamese, the set row figures were named differently from their text | The figure and its unit were two blocks with no space between ("107,5kg"); a space now separates them, and axe also runs in Vietnamese |

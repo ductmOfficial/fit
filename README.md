@@ -13,6 +13,8 @@ gym network, and offline once installed.
 
 - **Logging**: start from a template or an empty workout. Sets are prefilled from the last
   session; tap done to log, or step the load and reps with − and +. RPE and warm-ups are optional.
+  When every set of a template exercise reached the top of its rep range last time, the load goes
+  up one step and the reps go back to the bottom of the range, with a note saying why.
   A rest timer runs after each set and survives a reload or a locked screen.
 - **Progress**: personal records (heaviest load, estimated 1RM, session volume) with a trophy on
   record sets, charts per exercise, and history by week.

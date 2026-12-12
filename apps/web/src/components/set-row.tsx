@@ -70,7 +70,7 @@ export function SetRow({
       >
         <span className="block font-display text-base leading-tight font-semibold tabular-nums sm:text-lg">
           {formatNumber(displayMass(set.weightG, unit), locale)}
-        </span>
+        </span>{" "}
         <span className="block text-[0.6875rem] leading-none text-sen-fg-muted">{unit}</span>
       </Stepper>
       <Stepper
@@ -84,7 +84,7 @@ export function SetRow({
       >
         <span className="block font-display text-base leading-tight font-semibold tabular-nums sm:text-lg">
           {set.reps}
-        </span>
+        </span>{" "}
         <span className="block text-[0.6875rem] leading-none text-sen-fg-muted">
           {t("set.reps")}
         </span>

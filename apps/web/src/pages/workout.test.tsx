@@ -37,12 +37,12 @@ async function pushTemplate() {
   });
 }
 
-/** A finished bench session: 3 × 5 at 100 kg. */
-async function benchHistory() {
+/** A finished bench session: 3 × `reps` at 100 kg. */
+async function benchHistory(reps = 5) {
   const id = await startWorkout(db, { now: new Date("2026-11-25T07:00:00Z") });
   await addExerciseToWorkout(db, id, bench);
   const sets = (await getWorkout(db, id))?.exercises[0]?.sets ?? [];
-  for (const set of sets) await updateSet(db, set.id, { weightG: 100_000, reps: 5, done: true });
+  for (const set of sets) await updateSet(db, set.id, { weightG: 100_000, reps, done: true });
   await finishWorkout(db, id, new Date("2026-11-25T08:00:00Z"));
 }
 
@@ -59,6 +59,23 @@ async function activeSets() {
 }
 
 describe("starting from Today", () => {
+  it("suggests one load step up when every set reached the top of the range", async () => {
+    await benchHistory(8);
+    await pushTemplate();
+    const user = userEvent.setup();
+    await renderAt("/today");
+    await user.click(await screen.findByRole("button", { name: "Start Push" }));
+    expect(await screen.findByText("Up 2.5 kg")).toBeVisible();
+    expect(
+      screen.getByText("Every set reached 8 reps last time, so the load goes up one step."),
+    ).toBeVisible();
+    const set1 = screen.getByRole("listitem", { name: "Set 1" });
+    expect(
+      within(set1).getByRole("button", { name: "Load 102.5 kg, set 1. Edit set" }),
+    ).toBeVisible();
+    expect(within(set1).getByRole("button", { name: "5 reps, set 1. Edit set" })).toBeVisible();
+  });
+
   it("starts a template prefilled from the last session and logs a set in one tap", async () => {
     await benchHistory();
     await pushTemplate();
@@ -68,6 +85,8 @@ describe("starting from Today", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Push" })).toBeVisible();
     expect(router.state.location.pathname).toBe("/workout");
     expect(screen.getByText("Last time: 100 kg × 5, 100 kg × 5, 100 kg × 5")).toBeVisible();
+    // 5 reps is short of the top of the 5–8 range: the load stays.
+    expect(screen.queryByText(/^Up /)).toBeNull();
 
     const set1 = screen.getByRole("listitem", { name: "Set 1" });
     expect(
