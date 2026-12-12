@@ -83,6 +83,82 @@ describe("body composition reports", () => {
     expect(await listBodyWeights(db)).toEqual([{ measuredOn: "2026-11-15", weightG: 80_500 }]);
   });
 
+  it("fills the form from a template filled in elsewhere, then saves after a check", async () => {
+    const user = userEvent.setup();
+    await renderAt("/body/scans/new");
+    const panel = await screen.findByRole("region", { name: "Fill from a template" });
+    await user.click(within(panel).getByRole("button", { name: "Copy template" }));
+    expect(await within(panel).findByText("Template copied.")).toBeVisible();
+    const copied = await navigator.clipboard.readText();
+    expect(copied).toContain('"template": "fit-body-scan/1"');
+    expect(copied).toContain("- body_fat_pct: Body fat (PBF) / ");
+
+    const fill = within(panel).getByRole("button", { name: "Fill the form" });
+    expect(fill).toBeDisabled();
+    await user.click(within(panel).getByRole("textbox", { name: "Filled template" }));
+    await user.paste("Sorry, I cannot read that file.");
+    await user.click(fill);
+    expect(within(panel).getByText(/No template found/)).toBeVisible();
+
+    const answer = {
+      template: "fit-body-scan/1",
+      measured_at: "2026-12-10 07:15",
+      location: "Station",
+      fasted: true,
+      weight_kg: 79.4,
+      body_fat_mass_kg: "17,6",
+      skeletal_muscle_kg: 33.5,
+      visceral_fat_level: "high",
+      ranges: { body_fat_mass_kg: [7.8, 15.6] },
+      regions: { trunk: { lean_kg: 26.9, fat_kg: null, lean_imbalance_pct: null } },
+      station_blood_pressure: { systolic: 118, diastolic: 76, pulse: 64 },
+    };
+    const pasted = within(panel).getByRole("textbox", { name: "Filled template" });
+    await user.clear(pasted);
+    await user.paste(`\`\`\`json\n${JSON.stringify(answer)}\n\`\`\``);
+    await user.click(fill);
+    expect(within(panel).getByText("Values filled: 12. Check them, then save.")).toBeVisible();
+    expect(within(panel).getByText("visceral_fat_level")).toBeVisible();
+    expect(within(panel).getByText(/not a number/)).toBeVisible();
+
+    // The form holds the values for a check; nothing is saved yet.
+    expect(screen.getByRole("textbox", { name: "Weight (kg)" })).toHaveValue("79.4");
+    expect(screen.getByRole("textbox", { name: "Fat mass (kg)" })).toHaveValue("17.6");
+    expect(screen.getByLabelText("Measured at")).toHaveValue("2026-12-10T07:15");
+    expect(screen.getByRole("textbox", { name: "Fat mass to" })).toHaveValue("15.6");
+    const trunk = screen.getByRole("group", { name: "Trunk" });
+    expect(within(trunk).getByRole("textbox", { name: "Lean (kg)" })).toHaveValue("26.9");
+    expect(screen.getByRole("textbox", { name: "Systolic (mmHg)" })).toHaveValue("118");
+    expect(await listScans(db)).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("heading", { level: 1, name: /Dec 10, 2026/ })).toBeVisible();
+    const [saved] = await listScans(db);
+    expect(saved).toMatchObject({
+      weightG: 79_400,
+      fatMassG: 17_600,
+      smmG: 33_500,
+      visceralLevel: null,
+      fasted: true,
+      location: "Station",
+      ranges: { fatMassG: { low: 7_800, high: 15_600 } },
+    });
+  });
+
+  it("shows the template to copy by hand when the clipboard refuses", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    await renderAt("/body/scans/new");
+    await user.click(await screen.findByRole("button", { name: "Copy template" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Could not copy/);
+    const template = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Template" });
+    expect(template.value).toContain('"template": "fit-body-scan/1"');
+    await user.click(screen.getByRole("textbox", { name: "Filled template" }));
+    await user.paste('{"weight_kg": null}');
+    await user.click(screen.getByRole("button", { name: "Fill the form" }));
+    expect(screen.getByText("The template has no values yet.")).toBeVisible();
+  });
+
   it("asks for the weight and points at unreadable values", async () => {
     const user = userEvent.setup();
     await renderAt("/body/scans/new");

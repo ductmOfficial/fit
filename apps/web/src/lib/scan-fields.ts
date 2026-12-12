@@ -221,6 +221,16 @@ export function toStored(field: ScanField, typed: number, unit: MassUnit): numbe
   return Math.round(typed * FACTORS[field.kind]);
 }
 
+/** A stored value as the plain text a form field holds, or "" when there is none. */
+export function toFieldText(
+  field: ScanField,
+  stored: number | null | undefined,
+  unit: MassUnit,
+): string {
+  if (stored === null || stored === undefined) return "";
+  return String(Number(toDisplay(field, stored, unit).toFixed(field.decimals)));
+}
+
 /** The unit after the number. */
 export function unitOf(field: ScanField, unit: MassUnit): string {
   return field.kind === "mass" ? unit : (field.unit ?? "");
