@@ -64,7 +64,7 @@ describe("body composition reports", () => {
     const fat = screen.getByRole("row", { name: /Fat mass/ });
     expect(fat).toHaveTextContent("18 kg");
     expect(fat).toHaveTextContent("High");
-    expect(fat).toHaveTextContent("Normal –16 kg");
+    expect(fat).toHaveTextContent("Normal ≤ 16 kg");
     expect(screen.getByRole("row", { name: /Suggested fat change/ })).toHaveTextContent("-6 kg");
     const regions = screen.getByRole("region", { name: "By region" });
     expect(within(regions).getByText("Trunk")).toBeVisible();
@@ -218,6 +218,22 @@ describe("body composition reports", () => {
     // The link to the report before names it in words as well as by its short date.
     expect(screen.getByRole("link", { name: /^Earlier report:/ })).toBeVisible();
     expect(later).toBeTypeOf("string");
+  });
+
+  it("shows a range printed on one side only with ≤ or ≥", async () => {
+    const id = await createScan(
+      db,
+      {
+        ...emptyScanInput(new Date(2026, 9, 1, 9, 0), 82_000),
+        smmG: 33_000,
+        visceralLevel: 7,
+        ranges: { visceralLevel: { high: 9 }, smmG: { low: 30_000 } },
+      },
+      [],
+    );
+    await renderAt(`/body/scans/${id}`);
+    expect(await screen.findByText("Normal ≤ 9")).toBeVisible();
+    expect(screen.getByText("Normal ≥ 30 kg")).toBeVisible();
   });
 
   it("edits a report and deletes it after confirming", async () => {

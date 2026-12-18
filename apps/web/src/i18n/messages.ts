@@ -678,6 +678,8 @@ const en = {
   "review.bpRecent": "Latest readings",
   "review.pulse": "pulse {pulse}",
   "review.tape": "Tape measurements",
+  "scanDetail.rangeAtMost": "Normal ≤ {high}",
+  "scanDetail.rangeAtLeast": "Normal ≥ {low}",
 } as const satisfies Record<`equipment.${Equipment}` | `muscle.${MuscleGroup}`, string> &
   Record<string, string>;
 
@@ -1357,6 +1359,8 @@ const vi: Record<MessageKey, string> = {
   "review.bpRecent": "Các lần đo gần nhất",
   "review.pulse": "nhịp tim {pulse}",
   "review.tape": "Số đo thước dây",
+  "scanDetail.rangeAtMost": "Bình thường ≤ {high}",
+  "scanDetail.rangeAtLeast": "Bình thường ≥ {low}",
 };
 
 export const MESSAGES = { en, vi } as const;
