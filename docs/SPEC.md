@@ -29,7 +29,7 @@ Goals:
 | Tier   | Features                                                                                                                                                                                                            |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MVP    | Exercise library · Workout templates · Logging sets/reps/load with optional RPE · Rest timer · History and PRs · Body weight · Progress charts · JSON backup/restore · Encrypted sync between devices · Offline PWA |
-| Later  | Weekly programs · Manual cardio (duration, distance) · Progression suggestions (done) · Unlock sync with a passkey                                                                                                  |
+| Later  | Weekly programs · Manual cardio (duration, distance) · Progression suggestions (done) · Review summary (done, section 14) · Unlock sync with a passkey                                                              |
 | Future | Import Apple Health `export.xml` to attach duration and heart rate to workouts · Expo app reusing `@fit/core`                                                                                                       |
 | P5     | Body composition reports, blood pressure, tape measurements, training by body region, measurement reminders (section 13)                                                                                            |
 | Out    | Meal plans and calorie goals · Medical or injury advice · Social features · Multiple users                                                                                                                          |
@@ -212,6 +212,8 @@ If time runs short, cut demo mode first, then "Later" features. Tests, README an
 - **Health data**: no analytics or error tracking in the MVP; no personal data in URLs, logs or calendar titles; backup export warns that the file contains health data. Secrets live only in the hosting provider's settings.
 - **Content**: exercise names and descriptions are written for this project, not copied from other databases.
 - **Not medical advice**: progression suggestions are simple rules and say so.
+- **Review summary**: the text holds health data. The app never sends it; the page says so and
+  asks the user to paste it only into a service they trust.
 
 ## 12. Assumptions
 
@@ -341,3 +343,26 @@ demo and tests use made-up numbers only; the app gives no diagnosis and no nutri
 | 6   | `feat/measurement-reminders` | Due status, `.ics`, reminder settings                          |
 | 7   | `feat/metrics-home`          | Metrics overview as the first page, sample body data in demo   |
 | 8   | `feat/desktop-layout`        | Sidebar, dashboard grid and side column from 1280 px, cards    |
+
+## 14. Review summary
+
+`/review`, linked from the metrics and history pages, writes one Markdown text for the user to
+paste into an AI assistant of their choice, so it can assess where they stand and suggest what to
+do next. The app calls no model and sends nothing.
+
+- **Period**: last 4, 12 (default) or 26 weeks, or everything; weeks start on Monday. Weeks before
+  the first workout ever logged are not counted as weeks without training. Body composition reports
+  are always all listed, since they are few and their trend is the point.
+- **Goals and background**: free text (up to 2000 characters) saved as the setting
+  `reviewContext`, so it syncs and is backed up like other settings.
+- **Content**: a request (assess the current state and the progress, training choices, risks, and a
+  plan for the next 4–8 weeks; say how sure; ask first when something is missing; no diagnosis);
+  the background; training (workouts per week, weeks without training, average length, weekly
+  sets and volume, working sets per week by muscle group, each exercise's first, latest and best
+  set with estimated 1RM, the last three workouts set by set); templates; body weight (first,
+  latest, change per week, weekly averages); every report with its conditions, the latest report's
+  values with the device's normal ranges, regional lean and fat; home blood pressure average and
+  the latest readings; tape measurements.
+- **Format**: in the app's language and mass unit; dates as YYYY-MM-DD and times on a 24-hour
+  clock; tables in Markdown. Copy to the clipboard (with a hand-copy fallback) or download as
+  `fit-review-<date>.md`.

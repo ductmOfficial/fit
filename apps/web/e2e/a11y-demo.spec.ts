@@ -55,6 +55,7 @@ const PAGES: Record<string, Visit> = {
   "/body/tape": open("/body/tape"),
   "/body/regions": open("/body/regions"),
   "/settings": open("/settings"),
+  "/review": open("/review"),
 };
 
 /** Every page in English in both themes, and in Vietnamese, whose longer labels differ. */

@@ -27,6 +27,10 @@ gym network, and offline once installed.
 - **Report entry from a template**: copy a JSON template, have an AI assistant fill it in from the
   station's PDF or web page, and paste the answer back. It fills the form for a check before
   saving; values it cannot read are listed, not guessed.
+- **Review summary**: a page that writes training, body weight, reports, blood pressure and tape
+  measurements for the last 4, 12 or 26 weeks (or everything) into one Markdown text, with your
+  goals and background and a request for an assessment and a plan. Copy it or download it as
+  `.md` and paste it into an AI assistant you trust; it is built on the device and nothing is sent.
 - **Body weight**: one value a day with a trend chart.
 - **Your data**: JSON backup and restore; sync between devices with a recovery code, encrypted
   before it leaves the device; kg or lb; English and Vietnamese; light and dark.

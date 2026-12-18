@@ -36,6 +36,7 @@ const BloodPressurePage = lazyRouteComponent(
 const TapePage = lazyRouteComponent(() => import("./pages/tape"), "TapePage");
 const RegionsPage = lazyRouteComponent(() => import("./pages/regions"), "RegionsPage");
 const SettingsPage = lazyRouteComponent(() => import("./pages/settings"), "SettingsPage");
+const ReviewPage = lazyRouteComponent(() => import("./pages/review"), "ReviewPage");
 // The template editor is used away from the gym; loading it on demand also keeps its param types
 // from depending on the route tree that includes it.
 const NewTemplatePage = lazyRouteComponent(
@@ -126,6 +127,11 @@ const regionsRoute = createRoute({
   path: "/body/regions",
   component: RegionsPage,
 });
+const reviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/review",
+  component: ReviewPage,
+});
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -159,6 +165,7 @@ const routeTree = rootRoute.addChildren([
   tapeRoute,
   regionsRoute,
   settingsRoute,
+  reviewRoute,
   newTemplateRoute,
   templateRoute,
 ]);

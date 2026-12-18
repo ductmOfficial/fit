@@ -12,9 +12,9 @@ import {
 } from "@fit/core";
 import { DEFAULT_SETTINGS, TAPE_KINDS, type BloodPressure, type Scan, type TapeDay } from "@fit/db";
 import { Link } from "@tanstack/react-router";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SparklesIcon } from "lucide-react";
 
-import { LIME_CTA } from "../components/fitness";
+import { LIME_CTA, QUIET_LINK } from "../components/fitness";
 import { BodyNav } from "../components/body-nav";
 import { QuickPressure, QuickWeight } from "../components/quick-entry";
 import {
@@ -639,10 +639,16 @@ export function MetricsPage() {
             </p>
           )}
         </div>
-        <Link to="/body/scans/new" className={LIME_CTA}>
-          <PlusIcon aria-hidden="true" className="size-5" />
-          {t("metrics.add")}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/review" className={QUIET_LINK}>
+            <SparklesIcon aria-hidden="true" className="size-4" />
+            {t("review.link")}
+          </Link>
+          <Link to="/body/scans/new" className={LIME_CTA}>
+            <PlusIcon aria-hidden="true" className="size-5" />
+            {t("metrics.add")}
+          </Link>
+        </div>
       </div>
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:gap-6">
         <div className="@container flex min-w-0 flex-1 flex-col gap-4 xl:gap-6">

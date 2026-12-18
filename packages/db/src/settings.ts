@@ -15,12 +15,18 @@ export interface Settings {
   readonly loadStep: Readonly<Record<MassUnit, number>>;
   /** Days between measurements, for the reminders on the Body page. */
   readonly reminderDays: Readonly<Record<Measurement, number>>;
+  /** Goals and background in the user's words, added to the summary they hand to a reviewer. */
+  readonly reviewContext: string;
 }
+
+/** Longest background the summary carries, in characters. */
+export const REVIEW_CONTEXT_MAX = 2000;
 
 export const DEFAULT_SETTINGS: Settings = {
   unit: "kg",
   loadStep: DEFAULT_LOAD_STEP,
   reminderDays: DEFAULT_INTERVALS,
+  reviewContext: "",
 };
 
 /** Reminder intervals a user can pick, in days. */
@@ -56,6 +62,10 @@ function readReminderDays(value: unknown): Settings["reminderDays"] | undefined 
     : undefined;
 }
 
+function readText(value: unknown): string | undefined {
+  return typeof value === "string" ? value.slice(0, REVIEW_CONTEXT_MAX) : undefined;
+}
+
 /** Stored settings over the defaults; unknown or broken values fall back to the default. */
 export async function getSettings(db: DbOrTx): Promise<Settings> {
   const rows = await db.select().from(setting);
@@ -64,6 +74,7 @@ export async function getSettings(db: DbOrTx): Promise<Settings> {
     unit: readUnit(stored.get("unit")) ?? DEFAULT_SETTINGS.unit,
     loadStep: readSteps(stored.get("loadStep")) ?? DEFAULT_SETTINGS.loadStep,
     reminderDays: readReminderDays(stored.get("reminderDays")) ?? DEFAULT_SETTINGS.reminderDays,
+    reviewContext: readText(stored.get("reviewContext")) ?? DEFAULT_SETTINGS.reviewContext,
   };
 }
 

@@ -1,8 +1,8 @@
 import { DEFAULT_SETTINGS } from "@fit/db";
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon, DumbbellIcon, TimerIcon, WeightIcon } from "lucide-react";
+import { ChevronRightIcon, DumbbellIcon, SparklesIcon, TimerIcon, WeightIcon } from "lucide-react";
 
-import { DateTile, Eyebrow, Hero, HERO_STATS_3, HeroStat } from "../components/fitness";
+import { DateTile, Eyebrow, Hero, HERO_GHOST, HERO_STATS_3, HeroStat } from "../components/fitness";
 import { CARD } from "../components/metrics";
 import { useSettings, useWorkoutSummaries } from "../db/queries";
 import { useT } from "../i18n/translate";
@@ -47,6 +47,12 @@ export function HistoryPage() {
                 date: formatDate(first.startedAt, locale),
               })}
             </p>
+          )}
+          {list.length > 0 && (
+            <Link to="/review" className={`${HERO_GHOST} mt-2 self-start`}>
+              <SparklesIcon aria-hidden="true" className="size-4" />
+              {t("review.link")}
+            </Link>
           )}
         </div>
         {list.length > 0 && (
