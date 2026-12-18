@@ -72,7 +72,7 @@ describe("reading a filled template", () => {
 
   it("reads conditions, ranges, regions and the station's blood pressure", () => {
     const data = read({
-      measured_at: "12/12/2026 07:05",
+      measured_at: "03/11/2026 07:05",
       device: "InBody 270",
       device_version: " v2 ",
       location: "Station",
@@ -87,7 +87,7 @@ describe("reading a filled template", () => {
       station_blood_pressure: { systolic: 121, diastolic: 79, pulse: null },
     });
     expect(data).toMatchObject({
-      when: "2026-12-12T07:05",
+      when: "2026-11-03T07:05",
       device: "InBody 270",
       version: "v2",
       location: "Station",
@@ -96,7 +96,7 @@ describe("reading a filled template", () => {
       bodyType: "Standard",
       ranges: { smmG: { low: "32", high: "39.1" }, pbfX10: { low: "10" } },
       segments: {
-        left_arm: { lean: "3.3", fat: "1.1", imbalance: "-2.5" },
+        left_arm: { lean: "3.25", fat: "1.1", imbalance: "-2.5" },
         trunk: { lean: "26.8" },
       },
       bp: { systolic: "121", diastolic: "79" },
@@ -106,6 +106,8 @@ describe("reading a filled template", () => {
       when: "2026-12-01T18:30",
       fasted: "no",
     });
+    // Stations print the time first.
+    expect(read({ measured_at: "06:45 3/11/2026" }).when).toBe("2026-11-03T06:45");
   });
 
   it("skips and lists what it cannot take, without guessing", () => {

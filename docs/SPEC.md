@@ -241,7 +241,7 @@ up to five regional rows (`body_scan_segment`: arms, trunk, legs).
 | Energy         | `bmr_kcal`, `maintenance_kcal`                                                                                                                                                                                 |
 | Device goal    | `target_weight_g`, `adjust_weight_g`, `adjust_muscle_g`, `adjust_fat_g`                                                                                                                                        |
 | Device ranges  | `ranges` (per field `{low, high}`; they shift slightly between visits, so each report keeps its own)                                                                                                           |
-| Per region     | `lean_g`, `fat_g`, `lean_imbalance_x10`, `fat_verified` (false when regional fat came from an unverified summary)                                                                                              |
+| Per region     | `lean_g`, `fat_g` (shown and entered to 0.01 kg), `lean_imbalance_x10`, `fat_verified` (false when regional fat came from an unverified summary)                                                               |
 
 - Saving a report also saves its weight as that day's body weight when the day has none yet
   (a checkbox, on by default).
@@ -257,7 +257,8 @@ up to five regional rows (`body_scan_segment`: arms, trunk, legs).
 - Filling a report from a template: the entry form offers a JSON template (`fit-body-scan/1`) with
   a short brief and what each key means in English and Vietnamese, to copy for an AI assistant to
   fill in from the station's PDF or web page. The filled template is pasted back and fills the
-  form, never saves it: keys carry the station's units (kg, cm, %, L, kcal) and become the reader's
+  form, never saves it: the brief says how printed bands such as "< 10%" and "> 20%" become
+  `[low, high]`, keys carry the station's units (kg, cm, %, L, kcal) and become the reader's
   unit, code fences and text around the JSON are ignored, and anything unreadable (not a number,
   below zero, not a date, an unknown key) is left out and listed. The app calls no AI service.
 

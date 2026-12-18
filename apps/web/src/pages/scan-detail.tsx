@@ -47,7 +47,15 @@ import { useT } from "../i18n/translate";
 import { changeText, downTone, muscleTone, rangeRows, signed } from "../lib/body-format";
 import { formatClockTime, formatDate, formatNumber } from "../lib/format";
 import { usePreferences, type Locale } from "../lib/preferences";
-import { SCAN_FIELDS, scanField, toDisplay, unitOf, type ScanField } from "../lib/scan-fields";
+import {
+  REGION_MASS,
+  SCAN_FIELDS,
+  formatFieldNumber,
+  scanField,
+  toDisplay,
+  unitOf,
+  type ScanField,
+} from "../lib/scan-fields";
 
 const route = getRouteApi("/body/scans/$scanId");
 
@@ -225,12 +233,12 @@ export function ScanDetailPage() {
       <div className={`flex flex-col gap-px ${align}`}>
         <span className="text-xs text-sen-fg-muted">{t(`region.${region}`)}</span>
         <span className="font-display text-2xl leading-tight font-semibold tabular-nums">
-          {seg.leanG === null ? "—" : format(mass, seg.leanG, unit, locale)}
+          {seg.leanG === null ? "—" : format(REGION_MASS, seg.leanG, unit, locale)}
         </span>
         <span className="text-xs tabular-nums text-sen-fg-muted">
           {g !== null && (
             <span className={g >= 0 ? "text-[var(--fit-good)]" : "text-[var(--fit-loss)]"}>
-              {signed(formatNumber(Math.abs(toDisplay(mass, g, unit)), locale), g)}{" "}
+              {signed(formatFieldNumber(REGION_MASS, Math.abs(g), unit, locale), g)}{" "}
             </span>
           )}
           {seg.leanImbalanceX10 !== null &&

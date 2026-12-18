@@ -22,8 +22,8 @@ import type { MessageKey } from "../i18n/messages";
 import { useT } from "../i18n/translate";
 import { parseDecimal } from "../lib/format";
 import {
+  REGION_MASS,
   SCAN_FIELDS,
-  scanField,
   toFieldText,
   toStored,
   unitOf,
@@ -65,7 +65,7 @@ function toLocalInput(date: Date): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-const MASS_FIELD = scanField("leanMassG");
+const MASS_FIELD = REGION_MASS;
 
 const shown = toFieldText;
 

@@ -3,7 +3,7 @@ import { BODY_REGIONS, type BodyRegion } from "@fit/db";
 
 import { translate } from "../i18n/translate";
 import type { Locale } from "./preferences";
-import { SCAN_FIELDS, scanField, toFieldText, toStored, type ScanField } from "./scan-fields";
+import { REGION_MASS, SCAN_FIELDS, toFieldText, toStored, type ScanField } from "./scan-fields";
 
 /**
  * Filling a report from a template: the app hands out a JSON template with a short brief, an AI
@@ -50,7 +50,7 @@ const TEXT_KEYS = {
   body_type: "bodyType",
 } as const;
 
-const LEAN = scanField("leanMassG");
+const LEAN = REGION_MASS;
 
 /** What a filled template sets, as form text. Only what it gave a value for is present. */
 export interface ScanImport {
@@ -151,17 +151,23 @@ function readNumber(value: unknown): number | null | undefined {
 
 const pad = (n: string) => n.padStart(2, "0");
 
-/** `YYYY-MM-DD HH:mm` (or with a T, or `DD/MM/YYYY HH:mm`) as a datetime-local value. */
+/**
+ * `YYYY-MM-DD HH:mm` (or with a T), `DD/MM/YYYY HH:mm`, or the time first as stations print it
+ * (`06:45 03/11/2026`), as a datetime-local value.
+ */
 function readWhen(value: unknown): string | null | undefined {
   if (value === null || value === undefined || value === "") return undefined;
   if (typeof value !== "string") return null;
   const iso = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})/.exec(value);
   const dmy = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,]+(\d{1,2}):(\d{2})/.exec(value);
+  const timeFirst = /^\s*(\d{1,2}):(\d{2})[ ,]+(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(value);
   const parts = iso
     ? { y: iso[1], m: iso[2], d: iso[3], h: iso[4], min: iso[5] }
     : dmy
       ? { y: dmy[3], m: dmy[2], d: dmy[1], h: dmy[4], min: dmy[5] }
-      : null;
+      : timeFirst
+        ? { y: timeFirst[5], m: timeFirst[4], d: timeFirst[3], h: timeFirst[1], min: timeFirst[2] }
+        : null;
   if (!parts?.y || !parts.m || !parts.d || !parts.h || !parts.min) return null;
   const text = `${parts.y}-${pad(parts.m)}-${pad(parts.d)}T${pad(parts.h)}:${parts.min}`;
   const date = new Date(text);

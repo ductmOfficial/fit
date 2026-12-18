@@ -83,6 +83,7 @@ run against a deployment yet.
 | 11  | Count a new best once within a workout               | `fix/records-within-workout` | ✅     |
 | 12  | Quality pass: axe with sample data, Lighthouse, size | `test/quality-pass`          | ✅     |
 | 13  | Fill a report from a template filled in elsewhere    | `feat/scan-import`           | ✅     |
+| 14  | Regional masses to 0.01 kg; station date and ranges  | `fix/scan-regions`           | ✅     |
 
 ## P8 · Training plans
 
@@ -125,12 +126,13 @@ run against a deployment yet.
 
 ## Issues
 
-| Date       | Issue                                                                     | Fix                                                                                                                                    |
-| ---------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-29 | Finishing a workout left the app on an empty workout page                 | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync`                                          |
-| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit)       | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                                                              |
-| 2026-12-06 | Every set that repeated a new best was flagged as a record                | Sets were compared with earlier sessions only; `sessionRecords` also counts earlier sets of the workout                                |
-| 2026-12-06 | The links between reports were named differently from their text          | The words "Earlier report" are visually hidden text inside the link, not an `aria-label`                                               |
-| 2026-12-06 | `/robots.txt` returned the app page                                       | A real `robots.txt` in `public/`                                                                                                       |
-| 2026-12-06 | Coloured text in a list row under the pointer fell below 4.5:1            | Rows use a lighter hover colour, `--fit-row-hover`; the axe test hovers the first row                                                  |
-| 2026-12-06 | In Vietnamese, the set row figures were named differently from their text | The figure and its unit were two blocks with no space between ("107,5kg"); a space now separates them, and axe also runs in Vietnamese |
+| Date       | Issue                                                                           | Fix                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Finishing a workout left the app on an empty workout page                       | The page unmounted before React Query ran the `mutate` callback; navigate after `mutateAsync`                                          |
+| 2026-11-29 | `pnpm install` stopped on esbuild's build script (from drizzle-kit)             | `allowBuilds: esbuild: false`; it ships prebuilt binaries                                                                              |
+| 2026-12-06 | Every set that repeated a new best was flagged as a record                      | Sets were compared with earlier sessions only; `sessionRecords` also counts earlier sets of the workout                                |
+| 2026-12-06 | The links between reports were named differently from their text                | The words "Earlier report" are visually hidden text inside the link, not an `aria-label`                                               |
+| 2026-12-06 | `/robots.txt` returned the app page                                             | A real `robots.txt` in `public/`                                                                                                       |
+| 2026-12-06 | Coloured text in a list row under the pointer fell below 4.5:1                  | Rows use a lighter hover colour, `--fit-row-hover`; the axe test hovers the first row                                                  |
+| 2026-12-06 | In Vietnamese, the set row figures were named differently from their text       | The figure and its unit were two blocks with no space between ("107,5kg"); a space now separates them, and axe also runs in Vietnamese |
+| 2026-12-12 | Regional lean and fat were rounded to 0.1 kg in the form and on the report page | They use two decimals as stations print them; editing a report no longer rounds them on save                                           |

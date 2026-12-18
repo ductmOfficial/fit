@@ -271,3 +271,6 @@ export function formatField(
   const suffix = unitOf(field, unit);
   return suffix === "%" ? `${value}%` : suffix ? `${value} ${suffix}` : value;
 }
+
+/** Lean or fat mass of one body region: stations print it to 0.01 kg, so left and right compare. */
+export const REGION_MASS: ScanField = { ...scanField("leanMassG"), decimals: 2 };
