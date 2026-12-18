@@ -55,7 +55,7 @@ describe("body composition reports", () => {
     await user.type(screen.getByRole("textbox", { name: "Body fat (PBF) (%)" }), "22,4");
     await user.type(screen.getByRole("textbox", { name: "Suggested fat change (kg)" }), "-6");
     const trunk = screen.getByRole("group", { name: "Trunk" });
-    await user.type(within(trunk).getByRole("textbox", { name: "Lean (kg)" }), "27.1");
+    await user.type(within(trunk).getByRole("textbox", { name: "Lean (kg)" }), "27.15");
     await user.click(screen.getByText("Device's normal ranges (optional)"));
     await user.type(screen.getByRole("textbox", { name: "Fat mass to" }), "16");
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -68,7 +68,8 @@ describe("body composition reports", () => {
     expect(screen.getByRole("row", { name: /Suggested fat change/ })).toHaveTextContent("-6 kg");
     const regions = screen.getByRole("region", { name: "By region" });
     expect(within(regions).getByText("Trunk")).toBeVisible();
-    expect(within(regions).getByText("27.1 kg")).toBeVisible();
+    // Regions keep the station's two decimals.
+    expect(within(regions).getByText("27.15 kg")).toBeVisible();
     expect(within(regions).getByRole("img", { name: /Body seen from the front/ })).toBeVisible();
     expect(within(regions).getByText("Lean mass per region.")).toBeVisible();
     expect(screen.getByText("Add another report to compare.")).toBeVisible();
@@ -81,6 +82,12 @@ describe("body composition reports", () => {
       ranges: { fatMassG: { high: 16_000 } },
     });
     expect(await listBodyWeights(db)).toEqual([{ measuredOn: "2026-11-15", weightG: 80_500 }]);
+    expect(saved?.segments.find((seg) => seg.region === "trunk")?.leanG).toBe(27_150);
+
+    // Editing shows them unrounded, so saving again changes nothing.
+    await user.click(screen.getByRole("link", { name: "Edit" }));
+    const trunkAgain = await screen.findByRole("group", { name: "Trunk" });
+    expect(within(trunkAgain).getByRole("textbox", { name: "Lean (kg)" })).toHaveValue("27.15");
   });
 
   it("fills the form from a template filled in elsewhere, then saves after a check", async () => {
