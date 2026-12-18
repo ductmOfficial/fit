@@ -16,6 +16,7 @@ const PAGES = [
   "/body/tape",
   "/body/regions",
   "/settings",
+  "/review",
   "/no-such-page",
 ];
 

@@ -8,6 +8,9 @@ import { CARD, type Tone } from "./metrics";
 /** The one primary action of a page, lime on any background. */
 export const LIME_CTA =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-sen-accent px-[1.125rem] font-bold text-sen-on-accent no-underline hover:bg-sen-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fit-lime)]";
+/** A secondary action beside the primary one, on the page background. */
+export const QUIET_LINK =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border border-sen-border px-3.5 text-sen-sm font-medium text-sen-fg no-underline hover:bg-[var(--fit-row-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fit-lime)]";
 /** A quiet button on the dark hero. */
 export const HERO_GHOST =
   "inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-zinc-700 px-3.5 text-sen-sm font-medium no-underline hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fit-lime)]";

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { builtinExerciseId } from "./builtin-exercises";
 import type { Db } from "./client";
-import { listWorkoutSummaries, regionSets } from "./history";
+import { listFinishedWorkouts, listWorkoutSummaries, regionSets } from "./history";
 import { createTemplate } from "./templates";
 import { memoryDb } from "./test-utils";
 import {
@@ -88,5 +88,49 @@ describe("regionSets", () => {
     expect(result.map((s) => s.weights)).toContainEqual({ trunk: 1, arms: 0.5 });
     expect(result.map((s) => s.weights)).toContainEqual({ legs: 1 });
     expect(result[0]?.at).toEqual(new Date("2026-11-24T07:00:00Z"));
+  });
+});
+
+describe("listFinishedWorkouts", () => {
+  it("lists finished workouts oldest first with their done sets by exercise", async () => {
+    const templateId = await createTemplate(db, { name: "Legs", items: [] });
+    const first = await startWorkout(db, { templateId, now: new Date("2026-11-20T07:00:00Z") });
+    await addExerciseToWorkout(db, first, builtinExerciseId("back-squat"));
+    await addExerciseToWorkout(db, first, builtinExerciseId("leg-curl"));
+    const [squat, curl] = (await getWorkout(db, first))?.exercises ?? [];
+    const [warmup, top, undone] = squat?.sets ?? [];
+    if (!warmup || !top || !undone || !curl?.sets[0]) throw new Error("no sets");
+    await updateSet(db, warmup.id, { kind: "warmup", weightG: 60_000, reps: 5, done: true });
+    await updateSet(db, top.id, { weightG: 100_000, reps: 5, rpeX10: 80, done: true });
+    await updateSet(db, curl.sets[0].id, { weightG: 40_000, reps: 10, done: true });
+    await finishWorkout(db, first, new Date("2026-11-20T08:00:00Z"));
+
+    const second = await startWorkout(db, { now: new Date("2026-11-22T07:00:00Z") });
+    await addExerciseToWorkout(db, second, builtinExerciseId("deadlift"));
+    const [set] = (await getWorkout(db, second))?.exercises[0]?.sets ?? [];
+    if (!set) throw new Error("no set");
+    await updateSet(db, set.id, { weightG: 140_000, reps: 3, done: true });
+    await finishWorkout(db, second, new Date("2026-11-22T07:40:00Z"));
+
+    await startWorkout(db, { now: new Date("2026-11-23T07:00:00Z") });
+
+    const result = await listFinishedWorkouts(db);
+    expect(result.map((w) => w.id)).toEqual([first, second]);
+    expect(result[0]).toMatchObject({
+      templateName: "Legs",
+      endedAt: new Date("2026-11-20T08:00:00Z"),
+      exercises: [
+        {
+          builtinKey: "back-squat",
+          muscleGroup: "quads",
+          sets: [
+            { kind: "warmup", weightG: 60_000, reps: 5, rpeX10: null },
+            { kind: "working", weightG: 100_000, reps: 5, rpeX10: 80 },
+          ],
+        },
+        { builtinKey: "leg-curl", sets: [{ weightG: 40_000, reps: 10 }] },
+      ],
+    });
+    expect(result[1]?.exercises).toHaveLength(1);
   });
 });

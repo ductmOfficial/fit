@@ -9,6 +9,7 @@ import {
   getWorkout,
   listBodyWeights,
   listExercises,
+  listFinishedWorkouts,
   listReadings,
   listScans,
   listTapeDays,
@@ -90,6 +91,14 @@ export function useWorkoutSummaries() {
   return useQuery({
     queryKey: [DATA_KEY, "workouts"],
     queryFn: async () => listWorkoutSummaries(await getDb()),
+  });
+}
+
+/** Finished workouts with every done set, oldest first, for the review summary. */
+export function useFinishedWorkouts() {
+  return useQuery({
+    queryKey: [DATA_KEY, "finished-workouts"],
+    queryFn: async () => listFinishedWorkouts(await getDb()),
   });
 }
 

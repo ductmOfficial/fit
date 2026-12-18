@@ -87,19 +87,22 @@ run against a deployment yet.
 
 ## P8 · Training plans
 
-| #   | Step                                               | Branch             | Status |
-| --- | -------------------------------------------------- | ------------------ | ------ |
-| 1   | Progression suggestions: one load step up, and why | `feat/progression` | ✅     |
-| 2   | Weekly programs                                    | `feat/programs`    | ⬜     |
+| #   | Step                                               | Branch                | Status |
+| --- | -------------------------------------------------- | --------------------- | ------ |
+| 1   | Progression suggestions: one load step up, and why | `feat/progression`    | ✅     |
+| 2   | Review summary to paste into an assistant          | `feat/review-summary` | ✅     |
+| 3   | Weekly programs                                    | `feat/programs`       | ⬜     |
 
 ## Decisions
 
-| Decision                                           | Reason                                                                                 |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| No local PostgreSQL container                      | The app stores data in PGlite on the device; tests run PGlite in Node                  |
-| Sync with a recovery code, passkeys later          | Smallest secure design for one user; a passkey can wrap the same data key              |
-| Small typed message map instead of an i18n library | Two languages and a few dozen strings; TypeScript checks that Vietnamese has every key |
-| Settings page loads on demand                      | Its list-box code kept the main bundle above 500 kB; it is opened rarely               |
+| Decision                                                | Reason                                                                                                         |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| No local PostgreSQL container                           | The app stores data in PGlite on the device; tests run PGlite in Node                                          |
+| Sync with a recovery code, passkeys later               | Smallest secure design for one user; a passkey can wrap the same data key                                      |
+| Small typed message map instead of an i18n library      | Two languages and a few dozen strings; TypeScript checks that Vietnamese has every key                         |
+| Settings page loads on demand                           | Its list-box code kept the main bundle above 500 kB; it is opened rarely                                       |
+| Review summary is text the user copies, not an API call | No keys, no server and no third party in the app; the user picks the assistant and sees exactly what is shared |
+| Review summary dates as YYYY-MM-DD and 24-hour times    | "12/11" reads differently in English and Vietnamese; an assistant cannot misread ISO dates                     |
 
 | One workout in progress at a time | Starting again resumes it; a double tap never creates two workouts |
 | Finishing removes sets not marked done | They were planned, not performed; history only holds what was lifted |

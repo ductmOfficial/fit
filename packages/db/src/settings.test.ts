@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Db } from "./client";
 import { setting } from "./schema";
-import { DEFAULT_SETTINGS, getSettings, saveSettings } from "./settings";
+import { DEFAULT_SETTINGS, REVIEW_CONTEXT_MAX, getSettings, saveSettings } from "./settings";
 import { memoryDb } from "./test-utils";
 
 let db: Db;
@@ -23,6 +23,7 @@ describe("settings", () => {
       unit: "lb",
       loadStep: { kg: 1.25, lb: 2.5 },
       reminderDays: DEFAULT_SETTINGS.reminderDays,
+      reviewContext: "",
     });
     expect(await db.select().from(setting)).toHaveLength(2);
   });
@@ -45,5 +46,14 @@ describe("settings", () => {
     expect((await getSettings(db)).reminderDays).toEqual(DEFAULT_SETTINGS.reminderDays);
     await saveSettings(db, { reminderDays: "often" as never });
     expect((await getSettings(db)).reminderDays).toEqual(DEFAULT_SETTINGS.reminderDays);
+  });
+
+  it("keeps the review background as text, cut to its limit", async () => {
+    await saveSettings(db, { reviewContext: "34, lifting 3 days a week, sore left knee" });
+    expect((await getSettings(db)).reviewContext).toBe("34, lifting 3 days a week, sore left knee");
+    await saveSettings(db, { reviewContext: "x".repeat(REVIEW_CONTEXT_MAX + 10) });
+    expect((await getSettings(db)).reviewContext).toHaveLength(REVIEW_CONTEXT_MAX);
+    await saveSettings(db, { reviewContext: 42 as never });
+    expect((await getSettings(db)).reviewContext).toBe("");
   });
 });
