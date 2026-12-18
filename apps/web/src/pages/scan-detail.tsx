@@ -44,7 +44,7 @@ import {
 import { RangeTracks, type Tone } from "../components/metrics";
 import { useDbMutation, useReadings, useScans, useSettings } from "../db/queries";
 import { useT } from "../i18n/translate";
-import { changeText, downTone, muscleTone, rangeRows, signed } from "../lib/body-format";
+import { changeText, downTone, muscleTone, rangeRows, signed, type T } from "../lib/body-format";
 import { formatClockTime, formatDate, formatNumber } from "../lib/format";
 import { usePreferences, type Locale } from "../lib/preferences";
 import {
@@ -58,6 +58,19 @@ import {
 } from "../lib/scan-fields";
 
 const route = getRouteApi("/body/scans/$scanId");
+
+/** A printed normal range; one printed on one side only reads "≤ 9" or "≥ 30 kg". */
+function rangeText(
+  range: { readonly low?: number; readonly high?: number },
+  show: (value: number) => string,
+  t: T,
+): string {
+  if (range.low === undefined) {
+    return range.high === undefined ? "" : t("scanDetail.rangeAtMost", { high: show(range.high) });
+  }
+  if (range.high === undefined) return t("scanDetail.rangeAtLeast", { low: show(range.low) });
+  return t("scanDetail.range", { low: show(range.low), high: show(range.high) });
+}
 
 function format(field: ScanField, stored: number, unit: MassUnit, locale: Locale): string {
   const value = new Intl.NumberFormat(locale, {
@@ -664,16 +677,7 @@ export function ScanDetailPage() {
                         )}
                         {range && (
                           <span className="block text-sen-fg-muted">
-                            {t("scanDetail.range", {
-                              low:
-                                range.low === undefined
-                                  ? ""
-                                  : format(field, range.low, unit, locale),
-                              high:
-                                range.high === undefined
-                                  ? ""
-                                  : format(field, range.high, unit, locale),
-                            })}
+                            {rangeText(range, (v) => format(field, v, unit, locale), t)}
                           </span>
                         )}
                       </td>

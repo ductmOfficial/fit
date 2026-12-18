@@ -84,6 +84,7 @@ run against a deployment yet.
 | 12  | Quality pass: axe with sample data, Lighthouse, size | `test/quality-pass`          | ✅     |
 | 13  | Fill a report from a template filled in elsewhere    | `feat/scan-import`           | ✅     |
 | 14  | Regional masses to 0.01 kg; station date and ranges  | `fix/scan-regions`           | ✅     |
+| 15  | One-sided normal ranges read ≤ 9 or ≥ 30 kg          | `fix/one-sided-ranges`       | ✅     |
 
 ## P8 · Training plans
 
