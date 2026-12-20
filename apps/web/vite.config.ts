@@ -68,7 +68,20 @@ export default defineConfig({
   // PGlite ships its own WebAssembly and data bundle; pre-bundling breaks the asset URLs.
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },
   worker: { format: "es" },
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the app: keep them out of the entry so a release does
+        // not make returning visitors download them again. Libraries used only by later pages go
+        // to their own files and stay off the first load.
+        codeSplitting: { groups: [{ name: "vendor", test: /node_modules/, entriesAware: true }] },
+        // The split names list every page that shares the file; a hash is enough.
+        chunkFileNames: ({ name }) =>
+          name.startsWith("vendor~") ? "assets/vendor-[hash].js" : "assets/[name]-[hash].js",
+      },
+    },
+  },
   server: { port: 3800, strictPort: true },
   preview: { port: 3801, strictPort: true },
   test: {
